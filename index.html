@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kumite taktika igra</title>
+<meta name="claude:search" content="Taktička igra karate borbe za mobitel: igrači naizmjence biraju napadačku kombinaciju i obranu, a igra boduje razmjenu po pravilima kumitea i objašnjava zašto je obrana uspjela ili nije. Igra se protiv računala, u dvoje na jednom mobitelu ili online preko koda sobe. Slično kartaškoj igri odluka, poput kamen-škare-papir s karate tehnikama.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1218);--ink:light-dark(#15181f,#eef0f4);--mut:light-dark(#4a505c,#b4bac6);--line:light-dark(#d5d8de,#2e3440);--chip:light-dark(#f2f4f7,#1a1f29);--red:#b80f24;--blue:#0b3fa8;--ok:light-dark(#0a6b3a,#5fd39a);--gold:#f5a400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+#app{max-width:560px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) 40px}
+h1{font:800 44px/1 'Barlow Condensed','Arial Narrow',sans-serif;margin:8px 0 6px}
+h2{font:800 28px/1.1 'Barlow Condensed','Arial Narrow',sans-serif;margin:0 0 10px}
+p{margin:0 0 12px}
+.mut{color:var(--mut)}
+button{font:600 17px/1.3 Barlow,Arial,sans-serif;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:12px 16px;cursor:pointer;width:100%;text-align:left}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:var(--red);border-color:var(--red);color:#fff;text-align:center;font-weight:700}
+button.sec{text-align:center}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.big{display:flex;flex-direction:column;gap:2px;padding:16px}
+.big b{font-size:20px}.big span{color:var(--mut);font-weight:500;font-size:15px}
+.pick{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pick small{flex:none;font-weight:700;font-size:14px;padding:4px 10px;border-radius:99px;background:var(--ink);color:var(--bg)}
+.pick span small{display:none}
+.pick em{display:block;font-style:normal;font-weight:500;font-size:15px;color:var(--mut)}
+.board{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;border-radius:14px;overflow:hidden;margin-bottom:12px;color:#fff}
+.board div{padding:10px 14px;display:flex;flex-direction:column}
+.board .aka{background:var(--red)}.board .ao{background:var(--blue);text-align:right;align-items:flex-end}
+.board .mid{background:#15181f;justify-content:center;align-items:center;font-weight:700;font-size:14px;text-align:center;padding:6px 10px}
+.board b{font:800 48px/1 'Barlow Condensed',sans-serif}
+.board span{font-weight:700;font-size:14px;letter-spacing:.02em}
+.role{font-weight:700;margin:4px 0 10px}
+.aka-t{color:var(--red)}.ao-t{color:light-dark(var(--blue),#7ea6ff)}
+.tell{border:2px solid var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.tell b{display:block;font-size:14px;color:var(--mut)}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.res{font:800 34px/1.05 'Barlow Condensed',sans-serif;margin:0 0 8px}
+.line{display:flex;gap:8px;margin-bottom:6px}.line b{flex:none;width:92px}
+.ans{background:var(--chip);border-radius:10px;padding:10px 12px;margin-top:10px}
+.wait{text-align:center;padding:40px 10px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--gold);margin:0 3px;animation:b 1s infinite alternate}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes b{from{opacity:.25}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+.code{font:800 56px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-align:center;margin:12px 0}
+input{font:700 28px Barlow,Arial,sans-serif;width:100%;min-height:56px;text-align:center;letter-spacing:.12em;text-transform:uppercase;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.gate{text-align:center;padding:48px 8px}
+.gate .who{font:800 40px/1.05 'Barlow Condensed',sans-serif;margin-bottom:10px}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:14px}
+summary{font-weight:700;cursor:pointer;min-height:24px}
+ul{margin:8px 0 0;padding-left:20px}li{margin-bottom:6px}
+.log{list-style:none;padding:0;margin:0}.log li{border-bottom:1px solid var(--line);padding:8px 0;font-size:15px}
+.err{color:var(--red);font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.top button{width:auto;min-height:44px;padding:8px 14px;font-size:15px}
+</style>
+</head>
+<body>
+<div id="app"><h1>Kumite taktika</h1><p>Učitavanje…</p></div>
+<script>
+{
+// ---------- PODACI ----------
+const ATT=[
+{n:'Kizami jodan → gyaku chudan',p:1,tell:'Privlači stražnju nogu i smanjuje distancu.',ob:'Izlaz ukoso → gyaku, ili presretanje gyaku chudan dok kreće.'},
+{n:'Dvostruki kizami → gyaku chudan',p:1,tell:'Privlači stražnju nogu i smanjuje distancu.',ob:'Izađi s linije već na prvi kizami → gyaku, ili ga presretni na ulasku.'},
+{n:'Finta gyaku → prednja mawashi jodan',p:3,tell:'Tijelo mu se okreće malo bočno, stražnje rame se trza.',ob:'Ne spuštaj gard na fintu. Podlaktica uz glavu, uđi unutar luka noge → gyaku chudan.'},
+{n:'Kizami → gyaku jodan → stražnja mawashi chudan',p:2,tell:'Privlači stražnju nogu i smanjuje distancu.',ob:'Nakon druge ruke izađi u stranu, prije noge, ili blokiraj nogu uz tijelo → gyaku.'},
+{n:'Finta kizami → prednja ura mawashi jodan',p:3,tell:'Tijelo mu se okreće malo bočno, prednja ruka titra.',ob:'Skrati distancu i zatvori glavu → gyaku dok se noga spušta.'},
+{n:'Kizami → ashi barai → tsuki na palog',p:3,tell:'Prednja noga mu klizi naprijed po podu.',ob:'Podigni ili povuci prednju nogu → kizami jodan.'},
+{n:'Mae geri chudan → gyaku jodan',p:2,tell:'Diže koljeno stražnje noge.',ob:'Skreni nogu dolje uz tijelo → gyaku, ili ga presretni dok diže koljeno.'}
+];
+const DEF=[
+{n:'Povlačenje ravno natrag',s:'Bježiš iz dometa'},
+{n:'Izlaz ukoso → gyaku',s:'Mičeš se s linije napada'},
+{n:'Presretanje: gyaku chudan dok kreće',s:'Udaraš u trenutku njegova ulaska'},
+{n:'Blok dolje uz tijelo → gyaku',s:'Zatvaraš tijelo od noge'},
+{n:'Visoki gard i ulazak → gyaku chudan',s:'Zatvaraš glavu i skraćuješ distancu'},
+{n:'Podigni prednju nogu → kizami',s:'Izbjegavaš čišćenje'}
+];
+// K = kontra (obrana +1), N = bez boda, A = napad prolazi
+const M=['NKKNAA','AKKNAA','NNAAKA','AKNKAA','NNAAKA','NNNAAK','NNKKAA'];
+const NOTE={'1-0':'Ravno natrag ne bježiš od drugog kizamija: on te stigne.','3-0':'Ravno natrag ostaješ u dometu noge na kraju serije.','0-4':'Visoki gard otvara tijelo za gyaku chudan.','1-4':'Kad digneš ruke, tijelo ostaje otvoreno za gyaku.','2-2':'Krenuo si na fintu, a noga je došla na glavu.','4-2':'Krenuo si na fintu i otvorio glavu za ura mawashi.','2-3':'Spustio si gard na fintu, a udarac je išao u glavu.','4-3':'Blok dolje ne zatvara glavu.','5-3':'Ostao si na prednjoj nozi i ona je počišćena.','5-4':'Ulaskom si dao prednju nogu za čišćenje.','6-4':'Visoki gard ne zatvara tijelo od mae geri.','3-4':'Gard je gore, a noga ide u tijelo.'};
+const CPU=[
+{n:'Bježač',d:[6,1,1,1,1,1],a:[2,1,1,1,1,1,2],tip:'Najčešće se povlačio ravno natrag. Protiv takvog: dvostruki kizami ili serija s nogom na kraju.'},
+{n:'Kontraš',d:[1,4,4,1,1,1],a:[1,1,3,1,3,1,1],tip:'Čekao je tvoj ulazak i kontrirao. Protiv takvog: finta pa noga u glavu.'},
+{n:'Zatvoreni',d:[1,1,1,3,5,1],a:[1,1,1,1,1,3,3],tip:'Držao je visoki gard i blokirao. Protiv takvog: čišćenje ili kizami-gyaku chudan u tijelo.'},
+{n:'Napadač',d:[1,1,4,1,1,3],a:[3,4,1,3,1,1,1],tip:'Stalno je išao naprijed i presretao. Protiv takvog: finta pa noga u glavu, ne čišćenje.'}
+];
+const MAX=8, CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789', PREFIX='kumite-taktika-v1-';
+const pts=p=>p===1?'1 bod':p+' boda';
+const other=s=>s==='aka'?'ao':'aka';
+const NAME={aka:'AKA',ao:'AO'};
+const wpick=w=>{let s=w.reduce((a,b)=>a+b,0),r=Math.random()*s;for(let i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return w.length-1};
+
+// ---------- STATISTIKA (samo na ovom uređaju) ----------
+let ST={games:0,dt:0,dg:0};
+try{const x=JSON.parse(localStorage.getItem('kumite-taktika')||'null');if(x)ST=x}catch(e){}
+const saveST=()=>{try{localStorage.setItem('kumite-taktika',JSON.stringify(ST))}catch(e){}};
+
+// ---------- IGRA ----------
+let mode=null, g=null, screen='menu', gateKey=null, gateOk=null, cpu=null, counted={}, msg='';
+let peer=null, conn=null, roomCode='';
+function newGame(){return{round:1,score:{aka:0,ao:0},attacker:'aka',att:null,def:null,tell:'',phase:'att',last:null,log:[]}}
+function defender(){return other(g.attacker)}
+function local(side){return mode==='pass'||(mode==='cpu'&&side==='aka')||(mode==='host'&&side==='aka')||(mode==='guest'&&side==='ao')}
+
+function apply(side,a){
+if(a.t==='att'&&g.phase==='att'&&side===g.attacker&&ATT[a.id]){g.att=a.id;g.tell=ATT[a.id].tell;g.phase='def'}
+else if(a.t==='def'&&g.phase==='def'&&side===defender()&&DEF[a.id]){g.def=a.id;resolve()}
+else if(a.t==='next'&&g.phase==='res'&&a.r===g.round){advance()}
+else if(a.t==='again'&&g.phase==='end'){g=newGame();if(mode==='cpu')cpu=CPU[Math.floor(Math.random()*CPU.length)]}
+else return;
+changed();
+}
+function resolve(){
+const o=M[g.att][g.def],at=g.attacker,df=defender();
+let gain=0,who=null;
+if(o==='A'){gain=ATT[g.att].p;who=at}else if(o==='K'){gain=1;who=df}
+if(who)g.score[who]+=gain;
+g.last={o,gain,who,att:g.att,def:g.def,at,df};
+g.log.push({...g.last,r:g.round});
+g.phase='res';
+}
+function advance(){
+const d=Math.abs(g.score.aka-g.score.ao);
+if(g.round>=MAX||d>=8){g.phase='end';return}
+g.round++;g.attacker=other(g.attacker);g.att=null;g.def=null;g.tell='';g.phase='att';
+}
+function act(side,a){
+if(mode==='guest'){if(conn&&conn.open)conn.send({t:'act',a});return}
+apply(side,a);
+}
+function changed(){
+// statistika obrane za lokalnog branitelja
+if(g.phase==='res'){const k=g.log.length+':'+g.round;if(!counted[k]&&local(g.last.df)){counted[k]=1;ST.dt++;if(g.last.o==='K')ST.dg++;saveST()}}
+if(g.phase==='end'&&!counted['end'+g.log.length]){counted['end'+g.log.length]=1;ST.games++;saveST()}
+if(mode==='host'&&conn&&conn.open)conn.send({t:'sync',g:forGuest()});
+if(mode==='cpu')cpuMove();
+render();
+}
+function forGuest(){const c=JSON.parse(JSON.stringify(g));if(c.phase==='def'&&c.attacker==='aka')c.att=null;return c}
+function cpuMove(){
+if(g.phase==='att'&&g.attacker==='ao')setTimeout(()=>{if(g.phase==='att'&&g.attacker==='ao')apply('ao',{t:'att',id:wpick(cpu.a)})},700);
+if(g.phase==='def'&&defender()==='ao')setTimeout(()=>{if(g.phase==='def'&&defender()==='ao')apply('ao',{t:'def',id:wpick(cpu.d)})},900);
+}
+
+// ---------- ONLINE (PeerJS) ----------
+function loadPeer(){return new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function closeNet(){try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}conn=null;peer=null}
+function lost(){if(mode==='host'||mode==='guest'){closeNet();mode=null;g=null;screen='online';msg='Veza s drugim igračem je prekinuta.';render()}}
+function genCode(){let c='';for(let i=0;i<5;i++)c+=CODE_CH[Math.floor(Math.random()*CODE_CH.length)];return c}
+async function host(){
+msg='';screen='hostwait';roomCode='';render();
+try{await loadPeer()}catch(e){screen='online';msg='Online način se ne može učitati. Provjeri internet.';render();return}
+const tryOpen=()=>{roomCode=genCode();peer=new Peer(PREFIX+roomCode);
+peer.on('open',()=>render());
+peer.on('connection',c=>{if(conn){c.close();return}conn=c;
+ c.on('open',()=>{mode='host';g=newGame();screen='game';changed()});
+ c.on('data',d=>{if(d&&d.t==='act'&&d.a)apply('ao',d.a)});
+ c.on('close',lost);c.on('error',lost)});
+peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();tryOpen()}else if(!conn){screen='online';msg='Soba se ne može otvoriti ('+e.type+'). Pokušaj ponovno.';closeNet();render()}});
+peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+};
+tryOpen();
+}
+async function join(code){
+code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+if(code.length!==5){msg='Kod ima 5 znakova.';render();return}
+msg='';screen='joinwait';render();
+try{await loadPeer()}catch(e){screen='online';msg='Online način se ne može učitati. Provjeri internet.';render();return}
+peer=new Peer();
+peer.on('open',()=>{conn=peer.connect(PREFIX+code,{reliable:true});
+ conn.on('open',()=>{mode='guest';screen='game';render()});
+ conn.on('data',d=>{if(d&&d.t==='sync'&&d.g){g=d.g;changedGuest()}});
+ conn.on('close',lost);conn.on('error',lost)});
+peer.on('error',e=>{closeNet();screen='online';msg=e.type==='peer-unavailable'?'Soba s tim kodom ne postoji ili je zatvorena.':'Spajanje nije uspjelo ('+e.type+').';render()});
+}
+function changedGuest(){
+if(g.phase==='res'){const k=g.log.length+':'+g.round;if(!counted[k]&&g.last&&g.last.df==='ao'){counted[k]=1;ST.dt++;if(g.last.o==='K')ST.dg++;saveST()}}
+if(g.phase==='end'&&!counted['end'+g.log.length]){counted['end'+g.log.length]=1;ST.games++;saveST()}
+render();
+}
+
+// ---------- PRIKAZ ----------
+const $=document.getElementById('app');
+function start(m){closeNet();mode=m;g=newGame();counted={};gateOk=null;screen='game';if(m==='cpu')cpu=CPU[Math.floor(Math.random()*CPU.length)];changed()}
+function board(){return`<div class="board"><div class="aka"><span>AKA</span><b>${g.score.aka}</b></div><div class="mid">Razmjena<br>${Math.min(g.round,MAX)}/${MAX}</div><div class="ao"><span>AO${mode==='cpu'?' · računalo':''}</span><b>${g.score.ao}</b></div></div>`}
+const side=s=>`<span class="${s}-t">${NAME[s]}</span>`;
+function you(s){if(mode==='cpu')return s==='aka'?'Ti':'Računalo';if(mode==='host')return s==='aka'?'Ti':'Protivnik';if(mode==='guest')return s==='ao'?'Ti':'Protivnik';return NAME[s]}
+
+function render(){
+let h='';
+if(screen==='menu'){
+const pct=ST.dt?Math.round(ST.dg/ST.dt*100):null;
+h=`<h1>Kumite taktika</h1><p class="mut">Biraj napad i obranu. Pogodi pravi odgovor na protivnikov napad.</p>
+<div class="stack">
+<button class="big" data-go="cpu"><b>Protiv računala</b><span>Računalo ima skrivenu naviku. Otkrij je.</span></button>
+<button class="big" data-go="pass"><b>Dva igrača na jednom mobitelu</b><span>Predajete mobitel jedan drugome.</span></button>
+<button class="big" data-go="online"><b>Online preko koda sobe</b><span>Svaki igrač na svom mobitelu.</span></button>
+</div>
+${rules()}
+${pct!==null?`<p class="mut" style="margin-top:14px">Na ovom uređaju: ${ST.games} borbi, ${pct}% obrana s kontrom.</p>`:''}`;
+}
+else if(screen==='online'){
+h=`<div class="top"><h2 style="margin:0">Online</h2><button class="sec" data-go="menu">Natrag</button></div>
+${msg?`<p class="err">${msg}</p>`:''}
+<div class="stack">
+<button class="big" data-go="host"><b>Otvori sobu</b><span>Dobit ćeš kod koji daš drugom igraču. Ti si AKA.</span></button>
+<div class="card"><label for="code"><b>Uđi u sobu</b></label><p class="mut" style="margin:4px 0 10px">Upiši kod koji ti je dao drugi igrač. Ti si AO.</p>
+<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="KOD">
+<button class="pri" style="margin-top:10px" data-go="join">Uđi</button></div>
+</div>
+<p class="mut" style="margin-top:12px">Igra ne traži ni ne sprema imena. Nema dopisivanja. Soba nestaje kad se igra zatvori.</p>`;
+}
+else if(screen==='hostwait'){
+h=`<div class="top"><h2 style="margin:0">Soba</h2><button class="sec" data-go="cancel">Odustani</button></div>
+${roomCode&&peer&&peer.open?`<p>Daj ovaj kod drugom igraču:</p><div class="code">${roomCode}</div><p class="wait">Čekam drugog igrača <span class="dot"></span><span class="dot"></span><span class="dot"></span></p>`:`<p class="wait">Otvaram sobu <span class="dot"></span><span class="dot"></span><span class="dot"></span></p>`}`;
+}
+else if(screen==='joinwait'){
+h=`<div class="top"><h2 style="margin:0">Spajanje</h2><button class="sec" data-go="cancel">Odustani</button></div><p class="wait">Spajam se u sobu <span class="dot"></span><span class="dot"></span><span class="dot"></span></p>`;
+}
+else if(screen==='game'&&g){h=game()}
+$.innerHTML=h;
+}
+function rules(){return`<details><summary>Kako se igra</summary><ul>
+<li>Igra traje ${MAX} razmjena. Igrači se izmjenjuju u napadu.</li>
+<li>Napadač bira kombinaciju. Branitelj vidi samo znak (kako se protivnik priprema) i bira obranu.</li>
+<li>Pogrešna obrana: napadač dobiva bodove kombinacije (1, 2 ili 3).</li>
+<li>Prava obrana: kontra, branitelj dobiva 1 bod.</li>
+<li>Bijeg bez kontre: nitko ne dobiva bod.</li>
+<li>Vodstvo od 8 bodova odmah završava borbu.</li>
+</ul></details>`}
+function gate(phase,s){
+if(mode!=='pass')return false;
+const k=g.round+phase;
+if(gateOk===k)return false;
+gateKey=k;
+return`<div class="gate"><div class="who">${side(s)} je na redu</div><p>${phase==='att'?'Biraš napad.':'Biraš obranu.'} Drugi igrač neka ne gleda.</p><button class="pri" data-gate="1">Spreman sam</button></div>`;
+}
+function game(){
+let h=`<div class="top"><span class="mut">${mode==='cpu'?'Protiv računala':mode==='pass'?'Dva igrača':'Online · '+(mode==='host'?'ti si AKA':'ti si AO')}</span><button class="sec" data-go="quit">Izlaz</button></div>`+board();
+const at=g.attacker,df=other(at);
+if(g.phase==='att'){
+ if(local(at)){const gt=gate('att',at);if(gt)return h+gt;
+  h+=`<p class="role">${side(at)} napada. Odaberi kombinaciju:</p><div class="stack">`+ATT.map((a,i)=>`<button class="pick" data-att="${i}"><span>${a.n}</span><small>${pts(a.p)}</small></button>`).join('')+'</div>';}
+ else h+=`<p class="wait">${you(at)} bira napad <span class="dot"></span><span class="dot"></span><span class="dot"></span></p>`;
+}
+else if(g.phase==='def'){
+ if(local(df)){const gt=gate('def',df);if(gt)return h+gt;
+  h+=`<p class="role">${side(df)} se brani. Protivnik se priprema:</p><div class="tell"><b>Znak</b>${g.tell}</div><div class="stack">`+DEF.map((d,i)=>`<button class="pick" data-def="${i}"><span>${d.n}<em>${d.s}</em></span></button>`).join('')+'</div>';}
+ else h+=`<p class="wait">${you(df)} bira obranu <span class="dot"></span><span class="dot"></span><span class="dot"></span></p>`;
+}
+else if(g.phase==='res'){h+=result(g.last)+`<button class="pri" data-next="${g.round}">${g.round>=MAX||Math.abs(g.score.aka-g.score.ao)>=8?'Rezultat borbe':'Sljedeća razmjena'}</button>`}
+else if(g.phase==='end'){h+=end()}
+return h;
+}
+function result(L){
+const a=ATT[L.att],d=DEF[L.def],best=[...M[L.att]].map((c,i)=>c==='K'?DEF[i].n:null).filter(Boolean);
+let head,why;
+if(L.o==='A'){head=`<span class="${L.at}-t">Bod za ${NAME[L.at]} +${L.gain}</span>`;why=(NOTE[L.att+'-'+L.def]||`„${d.n}“ ne zatvara ovaj napad.`)}
+else if(L.o==='K'){head=`<span class="${L.df}-t">Kontra! Bod za ${NAME[L.df]} +1</span>`;why=a.ob}
+else{head='Bez boda';why='Napad je izbjegnut, ali bez kontre.'}
+return`<div class="card"><p class="res">${head}</p>
+<div class="line"><b>${side(L.at)} napad</b><span>${a.n}</span></div>
+<div class="line"><b>${side(L.df)} obrana</b><span>${d.n}</span></div>
+<p style="margin-top:10px">${why}</p>
+${L.o!=='K'?`<div class="ans"><b>Pravi odgovor:</b> ${best.join(' ili ')}</div>`:''}</div>`;
+}
+function end(){
+const A=g.score.aka,O=g.score.ao;
+let w=A===O?'Neriješeno':`Pobjeda: ${A>O?side('aka'):side('ao')}`;
+if(mode==='cpu')w=A===O?'Neriješeno':A>O?'Pobijedio si!':'Računalo je pobijedilo';
+const k=g.log.filter(l=>l.o==='K').length;
+let h=`<div class="card"><p class="res">${w}</p><p>${A} : ${O} · kontri u borbi: ${k}</p>`;
+if(mode==='cpu')h+=`<div class="ans"><b>Protivnik je bio: ${cpu.n}.</b> ${cpu.tip}</div>`;
+h+=`</div><h2>Tijek borbe</h2><ul class="log">`+g.log.map(l=>`<li><b>${l.r}.</b> ${side(l.at)} ${ATT[l.att].n} · ${side(l.df)} ${DEF[l.def].n} → <b>${l.o==='A'?NAME[l.at]+' +'+l.gain:l.o==='K'?NAME[l.df]+' +1 kontra':'bez boda'}</b></li>`).join('')+`</ul>
+<div class="stack" style="margin-top:16px">${mode==='guest'?'<p class="mut">Novu borbu pokreće igrač koji je otvorio sobu.</p>':'<button class="pri" data-again="1">Nova borba</button>'}<button class="sec" data-go="quit">Glavni izbornik</button></div>`;
+return h;
+}
+
+$.addEventListener('click',e=>{
+const b=e.target.closest('button');if(!b)return;
+const go=b.dataset.go;
+if(go==='cpu'||go==='pass')return start(go);
+if(go==='online'){msg='';screen='online';return render()}
+if(go==='menu'){screen='menu';return render()}
+if(go==='host')return host();
+if(go==='join')return join(document.getElementById('code').value);
+if(go==='cancel'){closeNet();screen='online';return render()}
+if(go==='quit'){closeNet();mode=null;g=null;screen='menu';return render()}
+if(b.dataset.gate){gateOk=gateKey;return render()}
+const me=mode==='pass'?null:(mode==='guest'?'ao':'aka');
+if(b.dataset.att!==undefined)return act(me||g.attacker,{t:'att',id:+b.dataset.att});
+if(b.dataset.def!==undefined)return act(me||other(g.attacker),{t:'def',id:+b.dataset.def});
+if(b.dataset.next){const r=+b.dataset.next;return act(me||'aka',{t:'next',r})}
+if(b.dataset.again){return act(me||'aka',{t:'again'})}
+});
+$.addEventListener('keydown',e=>{if(e.target.id==='code'&&e.key==='Enter')join(e.target.value)});
+window.addEventListener('beforeunload',closeNet);
+render();
+}
+</script>
+</body>
+</html>
