@@ -10,10 +10,10 @@ Taktička igra karate borbe (kumite) za mobitel. Igrači naizmjence biraju napad
 
 ## Postavljanje na GitHub Pages
 
-1. Na github.com otvori **New repository**, npr. `kumite-igra`, i označi **Public**.
+1. Na github.com otvori **New repository**, npr. `Kumite`, i označi **Public**.
 2. Klikni **uploading an existing file** i povuci `index.html` i `README.md`. Zatim klikni **Commit changes**.
 3. Otvori **Settings → Pages**. Pod **Branch** odaberi `main` i mapu `/ (root)`, pa **Save**.
-4. Nakon 1 do 2 minute igra je na adresi `https://primaka1.github.io/kumite-igra/`.
+4. Nakon 1 do 2 minute igra je na adresi https://primaka1.github.io/Kumite/.
 
 ## Napomene
 
