@@ -7,7 +7,7 @@ Taktička igra karate borbe (kumite) za mobitel. Igrači naizmjence biraju napad
 - **Protiv računala:** računalo ima skrivenu naviku (bježi, kontrira, blokira ili napada). Na kraju borbe saznaš koja je bila i kako se protiv nje boriti.
 - **Dva igrača na jednom mobitelu:** prije svakog skrivenog izbora pojavi se zaslon da drugi igrač ne gleda.
 - **Online preko koda sobe:** jedan igrač otvori sobu i pošalje poveznicu ili kod od 5 znakova, a drugi je otvori na svom mobitelu. Ako se veza prekine, igra se sama ponovno spaja i borba se nastavlja.
-- **Kartice poteza:** svaka kombinacija kao animacija odozgo, s tekstom napada, znaka i obrane. Animacija se prikazuje i nakon svake razmjene u igri.
+- **Kartice poteza:** devet kombinacija kao animacije odozgo i sa strane, s tekstom napada, znaka i obrane. Animacija se prikazuje i nakon svake razmjene u igri.
 
 ## Postavljanje na GitHub Pages
 

@@ -82,6 +82,8 @@ const ATT=[
 {n:'Finta kizami → prednja ura mawashi jodan',p:3,seq:['fk','u'],sc:1,tell:'Tijelo mu se okreće malo bočno, prednja ruka titra.',ob:'Skrati distancu i zatvori glavu → gyaku dok se noga spušta.'},
 {n:'Kizami → ashi barai → tsuki na palog',p:3,seq:['k','b','t'],sc:2,tell:'Prednja noga mu klizi naprijed po podu.',ob:'Podigni ili povuci prednju nogu → kizami jodan.'},
 {n:'Mae geri chudan → gyaku jodan',p:2,seq:['mae','gj'],sc:0,tell:'Diže koljeno stražnje noge.',ob:'Skreni nogu dolje uz tijelo → gyaku, ili ga presretni dok diže koljeno.'}
+,{n:'Mae geri chudan → kizami jodan → gyaku chudan',p:3,seq:['mae','k','g'],sc:2,tell:'Diže koljeno, a zatim drži prednju nogu blizu podloge.',ob:'Izlaz ukoso već na udarcu nogom, zatim presretni niz ruku.'},
+{n:'Finta mae geri → ura mawashi jodan',p:3,seq:['fm','u'],sc:1,tell:'Koljeno titra kao mae geri, a rame ostaje visoko.',ob:'Ne digni ruku na fintu. Zatvori glavu i izađi unutar luka ura mawashija.'}
 ];
 const DEF=[
 {n:'Povlačenje ravno natrag',s:'Bježiš iz dometa'},
@@ -92,13 +94,13 @@ const DEF=[
 {n:'Podigni prednju nogu → kizami',s:'Izbjegavaš čišćenje'}
 ];
 // K = kontra (obrana +1), N = bez boda, A = napad prolazi
-const M=['NKKNAA','AKKNAA','NNAAKA','AKNKAA','NNAAKA','NNNAAK','NNKKAA'];
-const NOTE={'1-0':'Ravno natrag ne bježiš od drugog kizamija: on te stigne.','3-0':'Ravno natrag ostaješ u dometu noge na kraju serije.','0-4':'Visoki gard otvara tijelo za gyaku chudan.','1-4':'Kad digneš ruke, tijelo ostaje otvoreno za gyaku.','2-2':'Krenuo si na fintu, a noga je došla na glavu.','4-2':'Krenuo si na fintu i otvorio glavu za ura mawashi.','2-3':'Spustio si gard na fintu, a udarac je išao u glavu.','4-3':'Blok dolje ne zatvara glavu.','5-3':'Ostao si na prednjoj nozi i ona je počišćena.','5-4':'Ulaskom si dao prednju nogu za čišćenje.','6-4':'Visoki gard ne zatvara tijelo od mae geri.','3-4':'Gard je gore, a noga ide u tijelo.'};
+const M=['NKKNAA','AKKNAA','NNAAKA','AKNKAA','NNAAKA','NNNAAK','NNKKAA','NNKKAA','NKANKA'];
+const NOTE={'1-0':'Ravno natrag ne bježiš od drugog kizamija: on te stigne.','3-0':'Ravno natrag ostaješ u dometu noge na kraju serije.','0-4':'Visoki gard otvara tijelo za gyaku chudan.','1-4':'Kad digneš ruke, tijelo ostaje otvoreno za gyaku.','2-2':'Krenuo si na fintu, a noga je došla na glavu.','4-2':'Krenuo si na fintu i otvorio glavu za ura mawashi.','2-3':'Spustio si gard na fintu, a udarac je išao u glavu.','4-3':'Blok dolje ne zatvara glavu.','5-3':'Ostao si na prednjoj nozi i ona je počišćena.','5-4':'Ulaskom si dao prednju nogu za čišćenje.','6-4':'Visoki gard ne zatvara tijelo od mae geri.','3-4':'Gard je gore, a noga ide u tijelo.','7-0':'Povlačenje ravno ne brani niz koji završava gyaku chudanom.','7-4':'Visoki gard ostaje otvoren za ruku na kraju serije.','8-2':'Presretanje je stiglo na fintu, ali pravi udarac bio je ura mawashi.','8-3':'Blok dolje ne zatvara glavu od ura mawashija.','8-5':'Podizanje prednje noge ne zatvara glavu.'};
 const CPU=[
-{n:'Bježač',d:[6,1,1,1,1,1],a:[2,1,1,1,1,1,2],tip:'Najčešće se povlačio ravno natrag. Protiv takvog: dvostruki kizami ili serija s nogom na kraju.'},
-{n:'Kontraš',d:[1,4,4,1,1,1],a:[1,1,3,1,3,1,1],tip:'Čekao je tvoj ulazak i kontrirao. Protiv takvog: finta pa noga u glavu.'},
-{n:'Zatvoreni',d:[1,1,1,3,5,1],a:[1,1,1,1,1,3,3],tip:'Držao je visoki gard i blokirao. Protiv takvog: čišćenje ili kizami-gyaku chudan u tijelo.'},
-{n:'Napadač',d:[1,1,4,1,1,3],a:[3,4,1,3,1,1,1],tip:'Stalno je išao naprijed i presretao. Protiv takvog: finta pa noga u glavu, ne čišćenje.'}
+{n:'Bježač',d:[6,1,1,1,1,1],a:[2,1,1,1,1,1,2,7,8],tip:'Najčešće se povlačio ravno natrag. Protiv takvog: dvostruki kizami ili serija s nogom na kraju.'},
+{n:'Kontraš',d:[1,4,4,1,1,1],a:[1,1,3,1,3,1,1,7,8],tip:'Čekao je tvoj ulazak i kontrirao. Protiv takvog: finta pa noga u glavu.'},
+{n:'Zatvoreni',d:[1,1,1,3,5,1],a:[1,1,1,1,1,3,3,7,8],tip:'Držao je visoki gard i blokirao. Protiv takvog: čišćenje ili niz mae-kizami-gyaku.'},
+{n:'Napadač',d:[1,1,4,1,1,3],a:[3,4,1,3,1,1,1,7,8],tip:'Stalno je išao naprijed i presretao. Protiv takvog: finta mae geri pa ura mawashi u glavu.'}
 ];
 const KIND={
 k:{limb:'L',tgt:[78,-4],lv:'jodan',txt:'kizami jodan'},
@@ -112,6 +114,7 @@ u:{limb:'FL',tgt:[82,4],lv:'jodan',txt:'prednja ura mawashi jodan'},
 b:{limb:'FL',tgt:[72,14],lv:'čišćenje',txt:'ashi barai na prednju nogu'},
 t:{limb:'R',tgt:[66,4],h:18,lv:'tsuki',txt:'tsuki na palog'},
 mae:{limb:'FR',tgt:[74,6],h:10,lv:'chudan',txt:'mae geri chudan'}
+,fm:{limb:'FR',amt:.45,tgt:[74,6],h:8,feint:1,txt:'finta mae geri'}
 };
 const MAX=8, CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789', PREFIX='kumite-taktika-v1-';
 const pts=p=>p===1?'1 bod':p+' boda';
@@ -248,6 +251,7 @@ mL:{limb:'FL',d:98,lean:-24,hip:[10,-92],tg:d=>[d-14,-150]},
 u:{limb:'FL',d:98,lean:-28,hip:[10,-92],tg:d=>[d-12,-152]},
 mR:{limb:'FR',d:108,lean:-12,hip:[8,-88],tg:d=>[d-14,-106],pivot:[12,0]},
 mae:{limb:'FR',d:104,lean:-6,hip:[4,-86],tg:d=>[d-14,-98],pivot:[18,0]},
+fm:{limb:'FR',d:104,lean:-4,hip:[4,-86],tg:d=>[d-14,-98],pivot:[18,0]},
 b:{limb:'FL',d:84,lean:14,hip:[0,-80],tg:LOWFOOT},
 t:{limb:'R',d:10,lean:42,hip:[16,-50],tg:DOWNB}
 };
@@ -379,7 +383,7 @@ if(auto&&!RM.matches)play();else{t=loop?E*.5:E;draw()}
 
 // ================= ZNAK (priprema napada) =================
 const TELLS=[...new Set(ATT.map(a=>a.tell))];
-const TKIND=TELLS.map(t=>/stražnju nogu i smanjuje/.test(t)?'step':/rame/.test(t)?'rame':/ruka titra/.test(t)?'titra':/klizi/.test(t)?'klizi':'koljeno');
+const TKIND=TELLS.map(t=>/stražnju nogu i smanjuje/.test(t)?'step':/rame/.test(t)?'rame':/ruka titra/.test(t)?'titra':/klizi/.test(t)?'klizi':/Koljeno titra/.test(t)?'maefinta':'koljeno');
 function stell(ti,an,dn){
 const r=smk(),b=smk();sbase(r);sbase(b);r.x=210;b.x=440;const F=[];let t=0;const cap='Znak: '+TELLS[ti];
 const push=dt=>{t+=dt;F.push({t,r:scl(r),b:scl(b),cap,m:null})};
@@ -388,6 +392,7 @@ if(k==='step'){r.fr=[-14,0];r.hip=[6,-84];guard(r);push(.4);r.x+=26;r.fr=[-38,0]
 if(k==='rame'){r.lean=-4;r.hip=[-2,-84];guard(r);push(.3);r.lean=16;guard(r);r.hr=lp(r.hr,CHEST(230),.22);push(.22);r.lean=6;guard(r);push(.22)}
 if(k==='titra'){r.lean=-4;guard(r);push(.3);for(let i=0;i<3;i++){r.hl=[r.hl[0]+14,r.hl[1]-3];push(.13);guard(r);push(.13)}}
 if(k==='klizi'){r.fl=[70,-2];r.hip=[10,-82];r.lean=10;guard(r);push(.45);push(.25);sbase(r);push(.35)}
+if(k==='maefinta'){r.fr=[4,-44];r.hip=[4,-86];r.lean=4;guard(r);push(.32);r.fr=[-38,0];r.lean=12;sbase(r);push(.18);r.fr=[4,-44];guard(r);push(.28);sbase(r);push(.28)}
 if(k==='koljeno'){r.fr=[4,-44];r.hip=[4,-86];r.lean=4;guard(r);push(.38);push(.3);sbase(r);push(.32)}
 sbase(r);push(.45);push(.4);return F;
 }
@@ -399,6 +404,7 @@ if(k==='step'){r.fr=[-8,14];push(.4);r.x+=26;r.fr=[...FR0];push(.32)}
 if(k==='rame'){r.R=.25;r.h=12;push(.25);r.R=0;r.h=4;push(.25)}
 if(k==='titra'){r.h=-6;push(.3);for(let i=0;i<3;i++){r.L=.22;push(.13);r.L=0;push(.13)}}
 if(k==='klizi'){r.fl=[46,-14];push(.45);push(.25);r.fl=[...FL0];push(.35)}
+if(k==='maefinta'){r.fr=[2,12];r.h=8;push(.32);r.fr=[...FR0];r.h=0;push(.18);r.fr=[2,12];r.h=8;push(.28);r.fr=[...FR0];r.h=0;push(.28)}
 if(k==='koljeno'){r.fr=[2,12];push(.38);push(.3);r.fr=[...FR0];push(.32)}
 rest(r);r.h=0;push(.45);push(.4);return F;
 }
