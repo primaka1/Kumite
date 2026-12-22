@@ -445,97 +445,88 @@ function count(){
 if(g.phase==='res'){const k=g.log.length;if(!counted[k]&&local(g.last.df)){counted[k]=1;ST.dt++;if(g.last.o==='K')ST.dg++;saveST()}}
 if(g.phase==='end'&&!counted['e'+g.log.length]){counted['e'+g.log.length]=1;ST.games++;saveST()}
 }
-function changed(){count();if(mode==='host')send({t:'sync',g:forGuest()});if(mode==='cpu')cpuMove();render()}
+function changed(){count();if(mode==='host')hostSync();if(mode==='cpu')cpuMove();render()}
 function forGuest(){const c=JSON.parse(JSON.stringify(g));if(c.phase==='def'&&c.attacker==='aka')c.att=null;return c}
-function act(side,a){if(mode==='guest'){if(!send({t:'act',a})){net='reconnecting';render()}return}apply(side,a)}
 function cpuMove(){
 if(g.phase==='att'&&g.attacker==='ao')setTimeout(()=>{if(g&&g.phase==='att'&&g.attacker==='ao')apply('ao',{t:'att',id:wpick(cpu.a)})},700);
 if(g.phase==='def'&&defender()==='ao')setTimeout(()=>{if(g&&g.phase==='def'&&defender()==='ao')apply('ao',{t:'def',id:wpick(cpu.d)})},900);
 }
 
-// ================= ONLINE (PeerJS) =================
-// Soba preživi izlazak iz aplikacije: domaćin ponovno prijavi isti kod, gost se sam ponovno spaja.
-let peer=null,conn=null,roomCode='',net='ok',lastSeen=0,hb=null,retryT=null,tries=0,joinT=null,wake=null;
-function loadPeer(){return new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-const PEEROPT={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]}};
-function send(d){try{if(conn&&conn.open){conn.send(d);return true}}catch(e){}return false}
-function closeNet(){clearInterval(hb);clearTimeout(retryT);clearTimeout(joinT);hb=null;try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}conn=null;peer=null;net='ok';relWake()}
+// ================= ONLINE (posrednik MQTT preko interneta) =================
+// Oba mobitela spajaju se na javne posrednike (broker) preko interneta, pa rade na bilo kojoj mreži.
+// Poruke idu na sve spojene posrednike istodobno, a dvostruke se odbacuju.
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const TOPIC='kumite-taktika-v2/';
+let clients=[],roomCode='',net='ok',lastSeen=0,hb=null,joinT=null,wake=null,guestId=null,seen=new Set(),joinStart=0;
+const myId=Math.random().toString(36).slice(2,10);
+function loadMqtt(){return new Promise((res,rej)=>{if(window.mqtt)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mqtt@5.3.5/dist/mqtt.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+const netReady=()=>clients.some(c=>c.connected);
+function connectAll(sub){
+clients=BROKERS.map(u=>{const c=mqtt.connect(u,{clientId:'kt'+myId+Math.random().toString(36).slice(2,6),clean:true,reconnectPeriod:2500,connectTimeout:9000,keepalive:30});
+ c.on('connect',()=>{c.subscribe(TOPIC+roomCode+'/'+sub,{qos:1});if(screen==='hostwait')render();if(mode==='guest'||screen==='joinwait')send({t:'hello'})});
+ c.on('message',(tp,buf)=>{let d;try{d=JSON.parse(buf.toString())}catch(e){return}if(!d||!d.i||seen.has(d.i)||d.f===myId)return;seen.add(d.i);if(seen.size>500)seen=new Set([...seen].slice(-200));onMsg(d)});
+ c.on('error',()=>{});return c});
+}
+function send(d,to){
+const out=TOPIC+roomCode+'/'+(mode==='host'||screen==='hostwait'?'h':'g');
+const m=JSON.stringify({...d,f:myId,to:to||undefined,i:myId+Date.now().toString(36)+Math.random().toString(36).slice(2,6)});
+let ok=false;clients.forEach(c=>{if(c.connected){try{c.publish(out,m,{qos:1});ok=true}catch(e){}}});return ok;
+}
+function hostSync(){if(mode==='host'&&guestId)send({t:'sync',g:forGuest()},guestId)}
+function closeNet(){clearInterval(hb);clearInterval(joinT);hb=null;joinT=null;clients.forEach(c=>{try{c.end(true)}catch(e){}});clients=[];net='ok';guestId=null;relWake()}
 async function getWake(){try{if('wakeLock'in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){}}
 function relWake(){try{wake&&wake.release()}catch(e){}wake=null}
-function startHB(){clearInterval(hb);lastSeen=Date.now();hb=setInterval(()=>{send({t:'ping'});if(conn&&Date.now()-lastSeen>14000){try{conn.close()}catch(e){}onClose()}},4000)}
-function wire(c){
-c.on('data',d=>{lastSeen=Date.now();if(!d)return;
- if(d.t==='ping')return;
- if(mode==='host'&&d.t==='act'&&d.a)apply('ao',d.a);
- if(mode==='guest'&&d.t==='sync'&&d.g){g=d.g;if(net!=='ok'){net='ok'}count();render()}
+function onMsg(d){
+if(screen==='hostwait'||mode==='host'){
+ if(d.t==='hello'){
+  if(guestId&&guestId!==d.f&&Date.now()-lastSeen<15000){send({t:'full'},d.f);return}
+  guestId=d.f;lastSeen=Date.now();net='ok';
+  if(mode!=='host'||!g){mode='host';g=newGame();counted={};screen='game';changed()}else{hostSync();render()}
+  return}
+ if(d.f!==guestId)return;
+ lastSeen=Date.now();
+ if(d.t==='ping'){if(net!=='ok'){net='ok';render()}hostSync();return}
+ if(d.t==='act'&&d.a){apply('ao',d.a);return}
+ if(d.t==='bye'){closeNet();mode=null;g=null;screen='online';msg='Drugi igrač je izašao iz igre.';render()}
+ return}
+if(screen==='joinwait'||mode==='guest'){
+ if(d.to&&d.to!==myId)return;
  if(d.t==='full'){closeNet();mode=null;g=null;screen='online';msg='Soba je puna: u njoj već igraju dva igrača.';render();return}
- if(d.t==='bye'){closeNet();mode=null;g=null;screen='online';msg='Drugi igrač je izašao iz igre.';render()}});
-c.on('close',()=>{if(c===conn)onClose()});c.on('error',()=>{if(c===conn)onClose()});
+ if(d.t==='sync'&&d.g){lastSeen=Date.now();clearInterval(joinT);joinT=null;g=d.g;net='ok';
+  if(mode!=='guest'){mode='guest';screen='game';startHB()}count();render();return}
+ if(d.t==='bye'){closeNet();mode=null;g=null;screen='online';msg='Drugi igrač je izašao iz igre.';render()}
 }
-function onClose(){
-if(!mode)return;conn=null;
-if(mode==='host'){net='waiting';render()}
-if(mode==='guest'){net='reconnecting';render();retryJoin()}
 }
+function startHB(){clearInterval(hb);lastSeen=Date.now();hb=setInterval(()=>{
+ if(mode==='guest'){send({t:'ping'});if(Date.now()-lastSeen>15000&&net!=='reconnecting'){net='reconnecting';render()}if(net==='reconnecting')send({t:'hello'})}
+ if(mode==='host'){hostSync();if(guestId&&Date.now()-lastSeen>15000&&net!=='waiting'){net='waiting';render()}}
+},4000)}
 function genCode(){let c='';for(let i=0;i<5;i++)c+=CODE_CH[Math.floor(Math.random()*CODE_CH.length)];return c}
 function shareUrl(){return location.origin+location.pathname+'?soba='+roomCode}
 async function host(){
-msg='';screen='hostwait';roomCode=genCode();render();
-try{await loadPeer()}catch(e){screen='online';msg='Online način se ne može učitati. Provjeri internet.';render();return}
-openHost(0);getWake();
-}
-function openHost(n){
-try{peer&&peer.destroy()}catch(e){}
-peer=new Peer(PREFIX+roomCode,PEEROPT);
-peer.on('open',()=>{tries=0;render()});
-peer.on('connection',c=>{
- c.on('open',()=>{
-  if(conn&&conn.open&&conn!==c){try{c.send({t:'full'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},500);return}
-  conn=c;wire(c);startHB();net='ok';
-  if(!g||mode!=='host'){mode='host';g=newGame();counted={}}
-  screen='game';changed();
- });
-});
-peer.on('disconnected',()=>{setTimeout(()=>{try{if(peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(e){}},1500)});
-peer.on('error',e=>{
- if(e.type==='unavailable-id'){
-  if(!g&&n>3){roomCode=genCode();n=0}
-  clearTimeout(retryT);retryT=setTimeout(()=>openHost(n+1),3000);return}
- if(['network','server-error','socket-error','socket-closed','disconnected'].includes(e.type)){clearTimeout(retryT);retryT=setTimeout(()=>{if(screen==='hostwait'||mode==='host')openHost(n+1)},3000);return}
- if(!g){screen='online';msg='Soba se ne može otvoriti ('+e.type+'). Pokušaj ponovno.';closeNet();render()}
-});
+msg='';closeNet();roomCode=genCode();screen='hostwait';render();
+try{await loadMqtt()}catch(e){screen='online';msg='Online način se ne može učitati. Provjeri internet.';render();return}
+connectAll('g');startHB();getWake();
+setTimeout(()=>{if(screen==='hostwait'&&!netReady()){msg='Spajanje na internet posrednika traje dulje nego obično…';render()}},8000);
 }
 async function join(code){
 code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 if(code.length!==5){msg='Kod ima 5 znakova.';render();return}
-roomCode=code;msg='';screen='joinwait';render();
-try{await loadPeer()}catch(e){screen='online';msg='Online način se ne može učitati. Provjeri internet.';render();return}
-tries=0;getWake();
-clearTimeout(joinT);joinT=setTimeout(()=>{if(screen==='joinwait'){closeNet();screen='online';msg='Spajanje nije uspjelo. Provjeri kod i neka igrač koji je otvorio sobu drži igru otvorenu na ekranu. Ako ste na različitim mrežama, pokušajte oba na mobilnim podacima ili oba na istom Wi-Fiju.';render()}},20000);
-connectGuest();
+closeNet();roomCode=code;msg='';screen='joinwait';render();
+try{await loadMqtt()}catch(e){screen='online';msg='Online način se ne može učitati. Provjeri internet.';render();return}
+connectAll('h');getWake();joinStart=Date.now();
+clearInterval(joinT);joinT=setInterval(()=>{
+ if(screen!=='joinwait'){clearInterval(joinT);joinT=null;return}
+ send({t:'hello'});
+ if(Date.now()-joinStart>25000){closeNet();screen='online';msg='Soba '+code+' nije pronađena. Provjeri kod. Igrač koji je otvorio sobu treba držati igru otvorenu na ekranu.';render()}
+},2000);
 }
-function connectGuest(){
-const go=()=>{const c=peer.connect(PREFIX+roomCode,{reliable:true});conn=c;wire(c);
- c.on('open',()=>{clearTimeout(joinT);tries=0;net='ok';mode='guest';startHB();if(screen!=='game'){screen='game'}render()})};
-if(peer&&!peer.destroyed&&peer.open){go();return}
-try{peer&&peer.destroy()}catch(e){}
-peer=new Peer(PEEROPT);
-peer.on('open',go);
-peer.on('error',e=>{
- if(mode==='guest'){retryJoin();return}
- if(e.type==='peer-unavailable'){clearTimeout(joinT);closeNet();screen='online';msg='Soba s tim kodom ne postoji ili je zatvorena. Igrač koji je otvorio sobu neka se vrati u igru i drži je otvorenu.';render()}
-});
-peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
-}
-function retryJoin(){
-clearTimeout(retryT);
-if(tries++>40){closeNet();mode=null;g=null;screen='online';msg='Veza s drugim igračem je prekinuta.';render();return}
-retryT=setTimeout(()=>{if(mode==='guest'&&(!conn||!conn.open))connectGuest()},3000);
-}
+function act(side,a){if(mode==='guest'){if(!send({t:'act',a})){net='reconnecting';render()}return}apply(side,a)}
 document.addEventListener('visibilitychange',()=>{
 if(document.visibilityState!=='visible')return;
-if(mode==='host'||screen==='hostwait'){if(!peer||peer.destroyed)openHost(0);else if(peer.disconnected){try{peer.reconnect()}catch(e){}}getWake()}
-if(mode==='guest'&&(!conn||!conn.open)){tries=0;connectGuest();getWake()}
+clients.forEach(c=>{if(!c.connected){try{c.reconnect()}catch(e){}}});
+if(mode==='guest')send({t:'hello'});if(mode==='host')hostSync();
+if(mode||screen==='hostwait')getWake();
 });
 
 // ================= PRIKAZ =================
@@ -569,13 +560,13 @@ ${msg?`<p class="err">${msg}</p>`:''}
 <div class="stack">
 <button class="big" data-go="host"><b>Otvori sobu</b><span>Dobit ćeš kod i poveznicu za drugog igrača. Ti si AKA.</span></button>
 <div class="card"><label for="code"><b>Uđi u sobu</b></label><p class="mut" style="margin:4px 0 10px">Upiši kod koji ti je dao drugi igrač. Ti si AO.</p>
-<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD" value="${roomCode&&!peer?roomCode:''}">
+<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD" value="${roomCode&&!clients.length?roomCode:''}">
 <button class="pri" style="margin-top:10px" data-go="join">Uđi</button></div>
 </div>
-<p class="mut" style="margin-top:12px">Igra ne traži ni ne sprema imena. Nema dopisivanja. Soba nestaje kad se igra zatvori.</p>`;
+<p class="mut" style="margin-top:12px">Igra ne traži ni ne sprema imena i nema dopisivanja. Potezi idu preko javnog internet posrednika, samo pod kodom sobe.</p>`;
 }
 else if(screen==='hostwait'){
-const ready=peer&&peer.open;
+const ready=netReady();
 h=`<div class="top"><h2 style="margin:0">Soba</h2><button class="sec" data-go="cancel">Odustani</button></div>
 ${ready?`<p>Kod sobe:</p><div class="code">${roomCode}</div>
 <div class="stack"><button class="pri" data-go="share">Pošalji poveznicu drugom igraču</button><button class="sec" data-go="copy">Kopiraj poveznicu</button></div>
