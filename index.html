@@ -568,7 +568,7 @@ let fxKey='';
 function phaseFx(){if(!g)return;const k=g.log.length+'-'+g.phase;if(k===fxKey)return;const first=!fxKey;fxKey=k;if(first)return;
 if(g.phase==='res'&&g.last){sfx(g.last.o);if(g.last.pen&&g.last.o!=='P')setTimeout(()=>sfx('P'),450)}if(g.phase==='end')sfx('end')}
 // ---- trening čitanja znaka ----
-const DLV={lako:{n:'Početni',spd:.7,react:4000,text:true},srednje:{n:'Srednji',spd:1,react:2500,text:false},tesko:{n:'Natjecateljski',spd:1.4,react:1500,text:false}};
+const DLV={lako:{n:'Početni',spd:.7,react:15000,text:true},srednje:{n:'Srednji',spd:1,react:10000,text:false},tesko:{n:'Natjecateljski',spd:1.4,react:6000,text:false}};
 let DR=null,DBEST={};try{DBEST=JSON.parse(localStorage.getItem('kumite-drill')||'{}')}catch(e){}
 function tellDur(ti){const F=stell(ti,'AKA','AO');return F[F.length-1].t*1000}
 function drillStart(l){DR={lvl:DLV[l]?l:'lako',i:0,n:10,score:0,streak:0,bestStreak:0,good:0,cur:null,ans:null};screen='drill';drillNext()}
@@ -752,7 +752,7 @@ else if(screen==='drillmenu'){
 h=`<div class="top"><h2 style="margin:0">Trening čitanja znaka</h2><button class="sec" data-go="menu">Natrag</button></div>
 <p>Vidiš samo kako se napadač priprema. Odaberi obranu prije isteka vremena. Prava obrana donosi 2 boda, brza još 1, a niz od tri točne dodatni bod. Ako napad prođe, gubiš 1 bod.</p>
 <p class="mut">Istraživanja pokazuju da se rano prepoznavanje napada može uvježbati: najraniji znakovi su koraci pripreme i smanjivanje distance.</p>
-<div class="stack">`+Object.entries(DLV).map(([k,L])=>`<button class="big" data-drill="${k}"><b>${L.n}</b><span>${k==='lako'?'Sporiji znak i opis znaka, 4 s za odluku':k==='srednje'?'Prava brzina, bez opisa, 2,5 s':'Brži znak, bez opisa, 1,5 s'} · rekord: ${DBEST[k]||0}</span></button>`).join('')+`</div>`;
+<div class="stack">`+Object.entries(DLV).map(([k,L])=>`<button class="big" data-drill="${k}"><b>${L.n}</b><span>${k==='lako'?'Sporiji znak i opis znaka, 15 s za odluku':k==='srednje'?'Prava brzina, bez opisa, 10 s':'Brži znak, bez opisa, 6 s'} · rekord: ${DBEST[k]||0}</span></button>`).join('')+`</div>`;
 }
 else if(screen==='drill'&&DR){h=drillView()}
 else if(screen==='cards'){

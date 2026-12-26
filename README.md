@@ -9,7 +9,7 @@ Taktička igra karate borbe (kumite) za mobitel. Igrači naizmjence biraju napad
 - **Protiv računala:** tri razine (Lako, Srednje, Teško). Računalo ima skrivenu naviku (bježi, kontrira, blokira ili napada). Na teškoj razini pamti tvoje obrane i znakove koje prepoznaješ te se prilagođava. Na kraju borbe saznaš koja je bila njegova navika i što je naučilo o tebi.
 - **Dva igrača na jednom mobitelu:** prije svakog skrivenog izbora pojavi se zaslon da drugi igrač ne gleda.
 - **Online preko koda sobe:** jedan igrač otvori sobu i pošalje poveznicu ili kod od 5 znakova. Prvi koji uđe igra kao AO, a svi ostali koji uđu u istu sobu su gledatelji i prate borbu uživo. Ako se veza prekine ili se stranica ponovno učita, igra se sama ponovno spaja i borba se nastavlja.
-- **Trening čitanja znaka:** vidiš samo pripremu napada i biraš obranu prije isteka vremena. Tri razine: Početni (sporo, znak je opisan), Srednji (bez opisa) i Natjecateljski (brzo, kratko vrijeme). Rekord se sprema na uređaju.
+- **Trening čitanja znaka:** vidiš samo pripremu napada i biraš obranu prije isteka vremena. Tri razine: Početni (sporo, znak je opisan, 15 s za odluku), Srednji (bez opisa, 10 s) i Natjecateljski (brže, 6 s). Rekord se sprema na uređaju.
 - **Kartice poteza:** kombinacije kao animacije sa strane i odozgo, s tekstom napada, znaka i obrane.
 
 ## Pravila u igri
