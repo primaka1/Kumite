@@ -477,7 +477,7 @@ function connectAll(){
 const subs=isHost()?['g']:['h','v'];
 clients=BROKERS.map(u=>{const c=mqtt.connect(u,{clientId:'kt'+myId+Math.random().toString(36).slice(2,6),clean:true,reconnectPeriod:2500,connectTimeout:9000,keepalive:30});
  c.on('connect',()=>{subs.forEach(s=>c.subscribe(TOPIC+roomCode+'/'+s,{qos:1}));
-  if(isHost()){publishView()}else{send({t:mode==='spect'?'sping':'hello'})}
+  if(isHost()){publishView();send({t:'open'})}else{send({t:mode==='spect'?'sping':'hello'})}
   render()});
  c.on('close',()=>{if(screen==='hostwait'||screen==='joinwait')render()});
  c.on('message',(tp,buf)=>{const raw=buf.toString();if(!raw){if(tp.endsWith('/v'))lastView=null;return}let d;try{d=JSON.parse(raw)}catch(e){return}if(!d||!d.i||d.f===myId)return;if(seen.has(d.i))return;seen.add(d.i);if(seen.size>600)seen=new Set([...seen].slice(-200));onMsg(d,tp)});
@@ -490,10 +490,11 @@ let ok=false;clients.forEach(c=>{if(c.connected){try{c.publish(TOPIC+roomCode+'/
 function send(d,to){return pub(isHost()?'h':'g',to?{...d,to}:d)}
 function countSpecs(){const now=Date.now();for(const [k,v] of specs)if(now-v>25000)specs.delete(k);specN=specs.size;return specN}
 function spectView(){const c=JSON.parse(JSON.stringify(g));if(c.phase==='def')c.att=null;return c}
-function publishView(){if(mode==='host'&&g)pub('v',{t:'view',g:spectView(),n:countSpecs()},true)}
+function publishView(){if(mode==='host'&&g)pub('v',{t:'view',g:spectView(),n:countSpecs()},true);else if(screen==='hostwait')pub('v',{t:'open'},true)}
 function hostSync(){if(mode!=='host')return;if(guestId)send({t:'sync',g:forGuest(),n:countSpecs()},guestId);publishView();saveHost()}
-function saveHost(){try{if(mode==='host'&&g)sessionStorage.setItem('kumite-host',JSON.stringify({code:roomCode,g,guestId,t:Date.now()}))}catch(e){}}
-function clearHost(){try{sessionStorage.removeItem('kumite-host')}catch(e){}}
+function saveHost(){if(!((mode==='host'&&g)||screen==='hostwait'))return;const v=JSON.stringify({code:roomCode,g:mode==='host'?g:null,guestId,t:Date.now()});try{sessionStorage.setItem('kumite-host',v)}catch(e){}try{localStorage.setItem('kumite-host',v)}catch(e){}}
+function clearHost(){try{sessionStorage.removeItem('kumite-host')}catch(e){}try{localStorage.removeItem('kumite-host')}catch(e){}}
+function savedRoom(){let r=null;try{r=JSON.parse(localStorage.getItem('kumite-host')||'null')}catch(e){}return r&&Date.now()-r.t<3600000?r:null}
 function closeNet(final){
 if(final&&mode==='host'){try{pub('v','',true)}catch(e){}clearHost()}
 clearInterval(hb);clearInterval(joinT);hb=null;joinT=null;
@@ -520,6 +521,7 @@ if(isHost()){
  return}
 // gost ili gledatelj
 if(d.to&&d.to!==myId)return;
+if(d.t==='open'){roomSeen=true;if(screen==='joinwait'||mode==='guest')send({t:'hello'});if(mode==='spect')send({t:'sping'});if(screen==='joinwait')render();return}
 if(d.t==='view'&&d.g){roomSeen=true;lastView=d;if(mode==='spect'){g=d.g;specN=d.n||0;lastSeen=Date.now();render()}else if(screen==='joinwait')render();return}
 if(d.t==='spect'){clearInterval(joinT);joinT=null;mode='spect';screen='game';net='ok';lastSeen=Date.now();if(lastView){g=lastView.g;specN=lastView.n||0}startHB();send({t:'sping'});render();return}
 if(d.t==='sync'&&d.g){lastSeen=Date.now();clearInterval(joinT);joinT=null;g=d.g;specN=d.n||0;net='ok';
@@ -531,18 +533,20 @@ function startHB(){clearInterval(hb);lastSeen=Date.now();hb=setInterval(()=>{
  if(mode==='guest'){send({t:'ping'});if(Date.now()-lastSeen>15000&&net!=='reconnecting'){net='reconnecting';render()}if(net==='reconnecting')send({t:'hello'})}
  if(mode==='spect'){send({t:'sping'});if(Date.now()-lastSeen>30000&&net!=='reconnecting'){net='reconnecting';render()}}
  if(mode==='host'){send({t:'ping'});hostSync();const before=specN;countSpecs();if(guestId&&Date.now()-lastSeen>15000&&net!=='waiting'){net='waiting';render()}else if(before!==specN)render()}
- if(screen==='hostwait')render();
+ if(screen==='hostwait'){send({t:'open'});saveHost();render()}
 },4000)}
 function genCode(){let c='';for(let i=0;i<5;i++)c+=CODE_CH[Math.floor(Math.random()*CODE_CH.length)];return c}
 function shareUrl(){return location.origin+location.pathname+'?soba='+roomCode}
 async function host(resume){
 msg='';closeNet();
-if(resume){roomCode=resume.code;g=resume.g;mode='host';screen='game';net='waiting';counted={}}
+if(resume&&resume.g){roomCode=resume.code;g=resume.g;mode='host';screen='game';net='waiting';counted={}}
+else if(resume){roomCode=resume.code;mode=null;g=null;screen='hostwait'}
 else{clearHost();roomCode=genCode();screen='hostwait'}
+saveHost();
 render();
 try{await loadMqtt()}catch(e){if(!resume){screen='online';msg='Online način se ne može učitati. Provjeri internet.'}render();return}
 connectAll();startHB();getWake();
-if(resume){guestId=resume.guestId||null;lastSeen=Date.now()-PLAYER_GONE+8000}
+if(resume&&resume.g){guestId=resume.guestId||null;lastSeen=Date.now()-PLAYER_GONE+8000}
 }
 async function join(code){
 code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -559,10 +563,13 @@ clearInterval(joinT);joinT=setInterval(()=>{
 },2500);
 }
 function act(side,a){if(mode==='spect')return;if(mode==='guest'){if(!send({t:'act',a})){net='reconnecting';render()}return}apply(side,a)}
+let hiddenAt=0;
+function reconnectAll(){const cs=clients;clients=[];cs.forEach(c=>{try{c.end(true)}catch(e){}});if(roomCode&&window.mqtt)connectAll()}
 document.addEventListener('visibilitychange',()=>{
-if(document.visibilityState!=='visible')return;
-clients.forEach(c=>{if(!c.connected){try{c.reconnect()}catch(e){}}});
-if(mode==='guest'||screen==='joinwait')send({t:'hello'});if(mode==='spect')send({t:'sping'});if(mode==='host')hostSync();
+if(document.visibilityState!=='visible'){hiddenAt=Date.now();return}
+if((mode==='host'||mode==='guest'||mode==='spect'||screen==='hostwait'||screen==='joinwait')&&hiddenAt&&Date.now()-hiddenAt>3000)reconnectAll();
+else clients.forEach(c=>{if(!c.connected){try{c.reconnect()}catch(e){}}});
+setTimeout(()=>{if(mode==='guest'||screen==='joinwait')send({t:'hello'});if(mode==='spect')send({t:'sping'});if(mode==='host')hostSync();if(screen==='hostwait')send({t:'open'})},1500);
 if(mode||screen==='hostwait'||screen==='joinwait')getWake();
 });
 
@@ -582,6 +589,7 @@ h=`<h1>Kumite taktika</h1><p class="mut">Biraj napad i obranu. Pogodi pravi odgo
 <div class="stack">
 <button class="big" data-go="cpu"><b>Protiv računala</b><span>Računalo ima skrivenu naviku. Otkrij je.</span></button>
 <button class="big" data-go="pass"><b>Dva igrača na jednom mobitelu</b><span>Predajete mobitel jedan drugome.</span></button>
+${savedRoom()?`<button class="big" data-go="resume" style="border-color:var(--gold)"><b>Nastavi sobu ${savedRoom().code}</b><span>Tvoja soba je još otvorena. Vrati se u nju.</span></button>`:''}
 <button class="big" data-go="online"><b>Online preko koda sobe</b><span>Svaki igrač na svom mobitelu.</span></button>
 <button class="big" data-go="cards"><b>Kartice poteza</b><span>Svaka kombinacija kao animacija, s napadom i obranom.</span></button>
 </div>${rules()}
@@ -613,7 +621,7 @@ ${msg?`<p class="mut">${msg}</p>`:''}`;
 }
 else if(screen==='joinwait'){
 const el=Date.now()-joinStart,nc=netCount();
-h=`<div class="top"><h2 style="margin:0">Spajanje</h2><button class="sec" data-go="cancel">Odustani</button></div><p class="wait">Ulazim u sobu ${roomCode} ${dots}</p><p class="mut">Veza s posrednicima: ${nc} od ${BROKERS.length}.</p>${!nc&&el>15000?'<p class="err">Ne mogu se spojiti na posrednike. Mreža ih vjerojatno blokira: pokušaj s mobilnim podacima ili drugim Wi-Fijem.</p>':''}${nc&&el>10000?`<p class="warnbar">${roomSeen?'Soba postoji, ali igrač koji ju je otvorio trenutno nije u igri.':'Soba još ne odgovara.'} Neka igrač koji je otvorio sobu otvori igru na ekranu. Čekam i dalje, do 3 minute.</p>`:''}`;
+h=`<div class="top"><h2 style="margin:0">Spajanje</h2><button class="sec" data-go="cancel">Odustani</button></div><p class="wait">Ulazim u sobu ${roomCode} ${dots}</p><p class="mut">Veza s posrednicima: ${nc} od ${BROKERS.length}.</p>${!nc&&el>15000?'<p class="err">Ne mogu se spojiti na posrednike. Mreža ih vjerojatno blokira: pokušaj s mobilnim podacima ili drugim Wi-Fijem.</p>':''}${nc&&el>10000?`<p class="warnbar">${roomSeen?'Soba postoji, ali igrač koji ju je otvorio trenutno nije u igri.':'Soba još ne odgovara.'} Neka se igrač koji je otvorio sobu vrati u igru (otvori istu karticu preglednika). Provjeri i kod: ${roomCode}. Čekam i dalje, do 3 minute.</p>`:''}`;
 }
 else if(screen==='game'&&g){h=game()}
 else if(screen==='game'&&mode==='spect'){h=`<div class="top"><span class="mut">Online · soba ${roomCode} · gledatelj</span><button class="sec" data-go="quit">Izlaz</button></div><div class="warnbar">Gledaš borbu.</div><p class="wait">Čekam stanje borbe ${dots}</p>`}
@@ -702,7 +710,7 @@ if(go==='online'){msg='';screen='online';return render()}
 if(go==='cards'){screen='cards';return render()}
 if(go==='menu'){screen='menu';return render()}
 if(go==='host')return host();
-if(go==='resume'){let r=null;try{r=JSON.parse(sessionStorage.getItem('kumite-host')||'null')}catch(e){}return r?host(r):render()}
+if(go==='resume'){const r=savedRoom();return r?host(r):render()}
 if(go==='join')return join(document.getElementById('code').value);
 if(go==='share'){try{if(navigator.share){await navigator.share({title:'Kumite taktika',text:'Uđi u moju sobu: '+roomCode,url:shareUrl()});return}}catch(err){return}go2copy();return}
 if(go==='copy')return go2copy();
