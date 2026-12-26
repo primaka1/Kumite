@@ -447,7 +447,7 @@ const saveST=()=>{try{localStorage.setItem('kumite-taktika',JSON.stringify(ST))}
 let mode=null,g=null,screen='menu',gateKey=null,gateOk=null,cpu=null,counted={},msg='';
 const DN={d:'daleko',s:'srednje',b:'blizu'};
 const PEN=['','Chui 1','Chui 2','Chui 3','Hansoku chui','Hansoku'];
-let SET={tl:0,lvl:'srednje',snd:true};try{Object.assign(SET,JSON.parse(localStorage.getItem('kumite-set')||'{}'))}catch(e){}
+let SET={tl:0,lvl:'srednje',snd:true};try{Object.assign(SET,JSON.parse(localStorage.getItem('kumite-set')||'{}'))}catch(e){}if(SET.tl&&![10,15,20].includes(SET.tl))SET.tl=10;
 const saveSET=()=>{try{localStorage.setItem('kumite-set',JSON.stringify(SET))}catch(e){}};
 function AT(id,c){return id==='c'?c:ATT[id]}
 function newGame(){const hts=['isti','aka','ao'];return{round:1,score:{aka:0,ao:0},attacker:'aka',att:null,catt:null,def:null,dist:'s',kg:false,tell:'',phase:'att',last:null,log:[],tl:SET.tl||0,sen:null,pen:{aka:0,ao:0},back:{aka:0,ao:0},ht:hts[Math.floor(Math.random()*3)],end:null,hist:{def:[0,0,0,0,0,0],tell:{}}}}
@@ -741,7 +741,7 @@ ${sr?`<button class="big" data-go="resume" style="border-color:var(--gold)"><b>N
 ${installBox()}
 </div>
 <details><summary>Postavke</summary>
-${setRow('Vrijeme za odluku','tl',[[0,'Isključeno'],[8,'8 s'],[5,'5 s']])}
+${setRow('Vrijeme za odluku','tl',[[0,'Isključeno'],[10,'10 s'],[15,'15 s'],[20,'20 s']])}
 ${setRow('Računalo','lvl',[['lako','Lako'],['srednje','Srednje'],['tesko','Teško']])}
 ${setRow('Zvuk i vibracija','snd',[[true,'Uključeno'],[false,'Isključeno']])}
 <p class="mut" style="margin:8px 0 0">Vrijeme za odluku vrijedi za borbu protiv računala, na jednom mobitelu i u sobi koju otvoriš.</p>

@@ -18,7 +18,7 @@ Taktička igra karate borbe (kumite) za mobitel. Igrači naizmjence biraju napad
 - **Distanca i visina:** napadač bira distancu (Daleko, Srednje, Blizu). Svaka kombinacija ima distancu na kojoj najbolje radi. Igra nasumično odredi tko je viši, što mijenja koje tehnike prolaze.
 - **Kontra gard:** pet dodatnih kombinacija za situaciju kad je protivnik u suprotnom stavu.
 - **Složi svoju kombinaciju:** složi niz od 2 do 3 tehnike. Igra ocijeni niz (1 do 3) i objasni što je dobro, a što loše.
-- **Vrijeme za odluku:** po izboru (Isključeno, 8 s, 5 s). Zadano je isključeno.
+- **Vrijeme za odluku:** po izboru (Isključeno, 10 s, 15 s, 20 s). Zadano je isključeno.
 - **Zvuk i vibracija:** mogu se isključiti u postavkama.
 
 ## Instalacija na mobitel
