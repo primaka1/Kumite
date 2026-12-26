@@ -6,26 +6,49 @@ Taktička igra karate borbe (kumite) za mobitel. Igrači naizmjence biraju napad
 
 ## Načini igre
 
-- **Protiv računala:** računalo ima skrivenu naviku (bježi, kontrira, blokira ili napada). Na kraju borbe saznaš koja je bila i kako se protiv nje boriti.
+- **Protiv računala:** tri razine (Lako, Srednje, Teško). Računalo ima skrivenu naviku (bježi, kontrira, blokira ili napada). Na teškoj razini pamti tvoje obrane i znakove koje prepoznaješ te se prilagođava. Na kraju borbe saznaš koja je bila njegova navika i što je naučilo o tebi.
 - **Dva igrača na jednom mobitelu:** prije svakog skrivenog izbora pojavi se zaslon da drugi igrač ne gleda.
 - **Online preko koda sobe:** jedan igrač otvori sobu i pošalje poveznicu ili kod od 5 znakova. Prvi koji uđe igra kao AO, a svi ostali koji uđu u istu sobu su gledatelji i prate borbu uživo. Ako se veza prekine ili se stranica ponovno učita, igra se sama ponovno spaja i borba se nastavlja.
-- **Kartice poteza:** devet kombinacija kao animacije sa strane i odozgo, s tekstom napada, znaka i obrane. Animacija se prikazuje i nakon svake razmjene u igri.
+- **Trening čitanja znaka:** vidiš samo pripremu napada i biraš obranu prije isteka vremena. Tri razine: Početni (sporo, znak je opisan), Srednji (bez opisa) i Natjecateljski (brzo, kratko vrijeme). Rekord se sprema na uređaju.
+- **Kartice poteza:** kombinacije kao animacije sa strane i odozgo, s tekstom napada, znaka i obrane.
+
+## Pravila u igri
+
+- **Senshu i opomene:** prvi bod donosi senshu, koji odlučuje kod neriješenog rezultata. Opomene idu od Chui 1 do Hansoku. Opomenu dobiješ za tri uzastopna povlačenja ravno natrag ili za istek vremena. Uz opomenu se gubi senshu.
+- **Distanca i visina:** napadač bira distancu (Daleko, Srednje, Blizu). Svaka kombinacija ima distancu na kojoj najbolje radi. Igra nasumično odredi tko je viši, što mijenja koje tehnike prolaze.
+- **Kontra gard:** pet dodatnih kombinacija za situaciju kad je protivnik u suprotnom stavu.
+- **Složi svoju kombinaciju:** složi niz od 2 do 3 tehnike. Igra ocijeni niz (1 do 3) i objasni što je dobro, a što loše.
+- **Vrijeme za odluku:** po izboru (Isključeno, 8 s, 5 s). Zadano je isključeno.
+- **Zvuk i vibracija:** mogu se isključiti u postavkama.
+
+## Instalacija na mobitel
+
+Otvori igru u pregledniku. Na Androidu dodirni **Instaliraj** u izborniku igre ili u izborniku preglednika odaberi **Dodaj na početni zaslon**. Na iPhoneu u Safariju dodirni **Dijeli → Dodaj na početni zaslon**. Igra protiv računala, za dva igrača i trening rade i bez interneta. Za online igru treba internet.
+
+## Datoteke
+
+Sve datoteke idu u glavnu mapu repozitorija:
+
+- `index.html`: cijela igra
+- `manifest.webmanifest` i `sw.js`: instalacija i rad bez interneta
+- `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`: ikone
+- `README.md`: ovaj opis
 
 ## Postavljanje na GitHub Pages
 
 1. Na github.com otvori **New repository**, npr. `Kumite`, i označi **Public**.
-2. Klikni **uploading an existing file** i povuci `index.html` i `README.md`. Zatim klikni **Commit changes**.
+2. Klikni **uploading an existing file** i povuci sve datoteke iz popisa gore. Zatim klikni **Commit changes**.
 3. Otvori **Settings → Pages**. Pod **Branch** odaberi `main` i mapu `/ (root)`, pa **Save**.
 4. Nakon 1 do 2 minute igra je na adresi [https://primaka1.github.io/Kumite/](https://primaka1.github.io/Kumite/). Adresa razlikuje velika i mala slova u nazivu repozitorija.
 
 ## Ažuriranje igre
 
-U repozitoriju klikni `index.html`, zatim ikonu olovke ili **Add file → Upload files** i učitaj novu datoteku s istim imenom. Klikni **Commit changes**. Za 1 do 2 minute nova verzija je na istoj adresi. Na mobitelu osvježi stranicu.
+U repozitoriju klikni **Add file → Upload files** i učitaj nove datoteke s istim imenima. Klikni **Commit changes**. Za 1 do 2 minute nova verzija je na istoj adresi. Na mobitelu osvježi stranicu. Ako je igra instalirana, zatvori je i ponovno otvori.
 
 ## Napomene
 
-- Online način šalje poteze preko dva besplatna javna internet posrednika (MQTT: broker.emqx.io i broker.hivemq.com), pa radi na bilo kojoj mreži. Posrednike ne jamči nitko. Ako mreža blokira priključke 8084 i 8884 (neke školske mreže), spajanje neće uspjeti. Ostala dva načina rade uvijek.
-- Igrač koji otvori sobu neka nakon slanja poveznice vrati igru na ekran. Gost čeka do 3 minute. Ako se domaćinova stranica u međuvremenu ponovno učita, soba se nastavlja s istim kodom.
-- Poteze na posredniku može vidjeti svatko tko zna kod sobe. Igra ne šalje imena ni druge osobne podatke. Igrač koji otvori sobu treba nakon slanja poveznice vratiti se u igru i držati je otvorenu na ekranu.
-- Igra ne traži prijavu, ne pita za imena i nema dopisivanja. Statistika se sprema samo na uređaju na kojem se igra.
+- Online način šalje poteze preko dva besplatna javna internet posrednika (MQTT: broker.emqx.io i broker.hivemq.com), pa radi na bilo kojoj mreži. Posrednike ne jamči nitko. Ako mreža blokira priključke 8084 i 8884 (neke školske mreže), spajanje neće uspjeti. Ostali načini rade uvijek.
+- Igrač koji otvori sobu neka nakon slanja poveznice vrati igru na ekran. Gost čeka do 3 minute. Ako se domaćinova stranica u međuvremenu ponovno učita, soba se nastavlja s istim kodom. Ako je zatvorena, gumb **Nastavi sobu** u izborniku vraća istu sobu.
+- Poteze na posredniku može vidjeti svatko tko zna kod sobe. Igra ne šalje imena ni druge osobne podatke.
+- Igra ne traži prijavu, ne pita za imena i nema dopisivanja. Statistika i postavke spremaju se samo na uređaju na kojem se igra.
 - Kombinacije i obrane su pojednostavljene za učenje taktike. Pravilnu tehniku pokazuje trener.
