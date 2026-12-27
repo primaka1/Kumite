@@ -80,6 +80,17 @@ ul{margin:8px 0 0;padding-left:20px}li{margin-bottom:6px}
 .tbox{display:flex;gap:10px;align-items:center;margin:0 0 10px;font-weight:700}.tbar{flex:1;height:10px;background:var(--chip);border:1px solid var(--line);border-radius:99px;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:var(--gold)}
 .chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.chips em{font-style:normal;font-size:12px;font-weight:700;background:rgba(255,255,255,.22);border-radius:6px;padding:1px 6px}
 .dboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:14px;margin-bottom:12px;padding:10px 14px}.dboard span{font-size:14px;font-weight:700;opacity:.8;display:block}.dboard b{font:800 36px/1 'Barlow Condensed',sans-serif}
+.rxstage{position:fixed;inset:0;z-index:60;background:#000;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none}
+.rxgrid{position:absolute;inset:0;display:grid;gap:4px;background:#000}.rxgrid.g2{grid-template-columns:1fr 1fr}.rxgrid.g4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.rxc{background:#0b0d12;display:flex;align-items:center;justify-content:center;font:800 22px Barlow,Arial,sans-serif;letter-spacing:.12em;color:#2a2f3a}.rxc.on{color:#fff}
+.rxbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;font-weight:700;font-size:20px}
+.rxmsg{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:800 44px Barlow,Arial,sans-serif;pointer-events:none;text-shadow:0 2px 10px #000}
+.rxpv{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);width:120px;height:90px;border-radius:10px;opacity:.85;border:2px solid #333;pointer-events:none}
+.rxmet .mrow{display:grid;grid-template-columns:10em 1fr;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.rxmet .mb{position:relative;height:14px;border-radius:7px;background:var(--chip);overflow:hidden;border:1px solid var(--line)}
+.rxmet .mb i{position:absolute;left:0;top:0;bottom:0;width:0}.rxmet .mb::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ink)}
+.rxmet .mrow.ok b{color:#1f9d55}
+.rxbar button{width:auto;min-height:44px;padding:8px 20px;background:#1a1f29;color:#fff;border-color:#3a4150}
 </style>
 </head>
 <body>
@@ -727,6 +738,7 @@ function installBox(){if(STANDALONE)return'';if(DEFER)return`<button class="big"
 if(IOS)return`<div class="card"><b>Instaliraj kao aplikaciju</b><p class="mut" style="margin:4px 0 0">U Safariju dodirni gumb Dijeli, pa „Dodaj na početni zaslon“.</p></div>`;return''}
 function render(){
 animToken++;
+if(CAM.stream&&screen!=='rxsetup'&&screen!=='rxrun')camStop();
 let h='';
 if(screen==='menu'){
 const pct=ST.dt?Math.round(ST.dg/ST.dt*100):null,sr=savedRoom();
@@ -737,6 +749,7 @@ h=`<h1>Kumite taktika</h1><p class="mut">Biraj napad i obranu. Pogodi pravi odgo
 ${sr?`<button class="big" data-go="resume" style="border-color:var(--gold)"><b>Nastavi sobu ${sr.code}</b><span>Tvoja soba je još otvorena. Vrati se u nju.</span></button>`:''}
 <button class="big" data-go="online"><b>Online preko koda sobe</b><span>Svaki igrač na svom mobitelu, ostali gledaju.</span></button>
 <button class="big" data-go="drillmenu"><b>Trening čitanja znaka</b><span>Prepoznaj napad po pripremi i odaberi obranu na vrijeme.</span></button>
+<button class="big" data-go="rxmenu"><b>Trening reakcije</b><span>Pali se crvena ili plava strana: što brže pošalji ruku ili nogu te boje. Mjeri prednja kamera.</span></button>
 <button class="big" data-go="cards"><b>Kartice poteza</b><span>Svaka kombinacija kao animacija, s napadom, znakom i obranom.</span></button>
 ${installBox()}
 </div>
@@ -755,6 +768,10 @@ h=`<div class="top"><h2 style="margin:0">Trening čitanja znaka</h2><button clas
 <div class="stack">`+Object.entries(DLV).map(([k,L])=>`<button class="big" data-drill="${k}"><b>${L.n}</b><span>${k==='lako'?'Sporiji znak i opis znaka, 15 s za odluku':k==='srednje'?'Prava brzina, bez opisa, 10 s':'Brži znak, bez opisa, 6 s'} · rekord: ${DBEST[k]||0}</span></button>`).join('')+`</div>`;
 }
 else if(screen==='drill'&&DR){h=drillView()}
+else if(screen==='rxmenu'){h=rxMenuView()}
+else if(screen==='rxsetup'&&RX){h=rxSetupView()}
+else if(screen==='rxrun'&&RX){h=rxRunView()}
+else if(screen==='rxdone'&&RX){h=rxDoneView()}
 else if(screen==='cards'){
 h=`<div class="top"><h2 style="margin:0">Kartice poteza</h2><button class="sec" data-go="menu">Natrag</button></div><p class="mut">Crveni (AKA) napada, plavi (AO) se brani. Gumbom ispod animacije mijenjaš bočni pogled i pogled odozgo. Kombinacije u kontra gardu prikazane su u istom gardu.</p>`+
 ATT.map((a,i)=>`<div class="card"><h3>${a.n}</h3><p class="kv"><b>Vrijednost:</b> ${pts(a.p)} · <b>distanca:</b> ${(a.dist||['s']).map(x=>DN[x]).join(' ili ')}</p><p class="kv"><b>Kako izgleda:</b> ${a.seq.map(k=>KIND[k].txt).join(' → ')}</p><p class="kv"><b>Znak:</b> ${a.tell}</p><p class="kv"><b>Obrana:</b> ${a.ob}</p><div class="row" style="margin-top:10px"><button class="sec" data-card="${i}" data-v="Z">Znak</button><button class="sec" data-card="${i}" data-v="A">Napad prolazi</button><button class="sec" data-card="${i}" data-v="K">Prava obrana</button></div><div class="anim" id="ca${i}"></div></div>`).join('');
@@ -786,6 +803,7 @@ h=`<div class="top"><h2 style="margin:0">Spajanje</h2><button class="sec" data-g
 else if(screen==='game'&&g){h=game()}
 else if(screen==='game'&&mode==='spect'){h=`<div class="top"><span class="mut">Online · soba ${roomCode} · gledatelj</span><button class="sec" data-go="quit">Izlaz</button></div><div class="warnbar">Gledaš borbu.</div><p class="wait">Čekam stanje borbe ${dots}</p>`}
 $.innerHTML=h;
+if(screen==='rxrun'){const st=document.getElementById('rxstage');if(st)st.addEventListener('pointerdown',rxTouch);rxCount()}
 mountAll();
 if(screen==='game')phaseFx();
 }
@@ -890,6 +908,137 @@ if(v==='Z'){mountView(el,{tell:TELLS.indexOf(ATT[i].tell),an:'AKA',dn:'AO',loop:
 const di=M[i].indexOf(v);
 mountView(el,{ai:i,di,o:v,an:'AKA',dn:'AO',note:'Obrana u animaciji: '+DEF[di].n});
 }
+// ================= TRENING REAKCIJE =================
+let RXS={mode:'ruke',n:20,sens:'srednja'};try{Object.assign(RXS,JSON.parse(localStorage.getItem('kumite-rx')||'{}'))}catch(e){}
+let RXB={};try{RXB=JSON.parse(localStorage.getItem('kumite-rxbest')||'{}')||{}}catch(e){}
+const RXM={ruke:'Ruke',noge:'Noge',oboje:'Ruke i noge'};
+const RXT={niska:.12,srednja:.07,visoka:.04};
+const RXN={'r-ruka':'Crvena ruka','b-ruka':'Plava ruka','r-noga':'Crvena noga','b-noga':'Plava noga'};
+let RX=null,rxRaf=0;
+const CAM={stream:null,video:null,cv:null,cx:null,err:'',lt:-1};
+const AW=64,AH=48;
+function rxSave(){try{localStorage.setItem('kumite-rx',JSON.stringify(RXS))}catch(e){}}
+function camStop(){if(CAM.stream)CAM.stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});CAM.stream=null;if(CAM.video)CAM.video.srcObject=null;CAM.lt=-1}
+async function camStart(){
+if(CAM.stream)return true;
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){CAM.err='Ovaj preglednik ne daje pristup kameri. Otvori igru u Chromeu ili Safariju na adresi primaka1.github.io/Kumite.';return false}
+try{CAM.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false})}
+catch(e){CAM.err=e&&e.name==='NotAllowedError'?'Kamera nije dopuštena. U postavkama preglednika dopusti kameru za ovu stranicu i pokušaj ponovno.':'Kamera se ne može pokrenuti ('+((e&&e.name)||'greška')+').';return false}
+if(!CAM.video){const v=document.createElement('video');v.setAttribute('playsinline','');v.setAttribute('muted','');v.muted=true;v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(v);CAM.video=v;CAM.cv=document.createElement('canvas');CAM.cv.width=AW;CAM.cv.height=AH;CAM.cx=CAM.cv.getContext('2d',{willReadFrequently:true})}
+CAM.video.srcObject=CAM.stream;try{await CAM.video.play()}catch(e){}
+CAM.err='';CAM.lt=-1;return true}
+// Udio crvenih i plavih piksela u gornjoj i donjoj polovici slike (slika je zrcaljena kao u ogledalu)
+function rxClassify(d,n){const half=n/2,mask=new Uint8Array(n);let rt=0,rb=0,bt=0,bb=0;
+for(let p=0,i=0;p<n;p++,i+=4){const r=d[i],g2=d[i+1],b=d[i+2];let k=0;
+if(r>70&&r>=g2*2.3&&r>=b*1.7)k=1;else if(b>60&&b>=r*1.5&&b>=g2*1.15)k=2;
+if(k){mask[p]=k;const top=p<half;if(k===1){if(top)rt++;else rb++}else{if(top)bt++;else bb++}}}
+return{r:{t:rt/half,b:rb/half,a:(rt+rb)/n},b:{t:bt/half,b:bb/half,a:(bt+bb)/n},mask}}
+function rxFrame(){const v=CAM.video;if(!v||!CAM.stream||v.readyState<2)return null;
+if(v.currentTime===CAM.lt)return null;CAM.lt=v.currentTime;
+const c=CAM.cx;c.save();c.setTransform(-1,0,0,1,AW,0);c.drawImage(v,0,0,AW,AH);c.restore();
+return rxClassify(c.getImageData(0,0,AW,AH).data,AW*AH)}
+const rxCopy=f=>({r:{...f.r},b:{...f.b}});
+function rxEma(f,al){if(!RX.ema){RX.ema=rxCopy(f);return}for(const c of['r','b'])for(const k of['t','b','a'])RX.ema[c][k]+=(f[c][k]-RX.ema[c][k])*al}
+const rxReg=(x,c,limb)=>RXS.mode!=='oboje'?x[c].a:limb==='ruka'?x[c].t:x[c].b;
+function rxSeq(n,m){const opts=m==='oboje'?[['r','ruka'],['b','ruka'],['r','noga'],['b','noga']]:[['r',m==='noge'?'noga':'ruka'],['b',m==='noge'?'noga':'ruka']];
+const a=[];for(let i=0;i<n;i++)a.push(opts[i%opts.length]);
+for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+for(let i=3;i<a.length;i++){if(a[i][0]===a[i-1][0]&&a[i][0]===a[i-2][0]&&a[i][0]===a[i-3][0]){for(let j=0;j<a.length;j++){if(a[j][0]!==a[i][0]&&Math.abs(j-i)>3){[a[i],a[j]]=[a[j],a[i]];break}}}}
+return a.map(([c,limb])=>({c,limb}))}
+function rxPaint(t,txt,col){$.querySelectorAll('#rxstage .rxc').forEach(el=>{const on=!!t&&el.dataset.c===t.c&&el.dataset.l===t.limb;el.style.background=on?(t.c==='r'?'#e0142f':'#1550e6'):'#0b0d12';el.className='rxc'+(on?' on':'')});
+const m=document.getElementById('rxmsg');if(m){m.textContent=txt||'';m.style.color=col||'#cfd3dc'}}
+function rxCount(){const e=document.getElementById('rxcnt');if(e&&RX)e.textContent=Math.min(RX.i+1,RX.trials.length)+'/'+RX.trials.length}
+function rxBegin(){RX.trials=rxSeq(RXS.n,RXS.mode);RX.i=0;RX.res=[];RX.pre=0;RX.ema=null;RX.phase='run';screen='rxrun';render();getWake();
+try{const de=document.documentElement;if(de.requestFullscreen&&!document.fullscreenElement){const p=de.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}
+rxWait(800);rxLoopStart()}
+function rxWait(extra){RX.st='wait';RX.tStim=performance.now()+(extra||0)+1200+Math.random()*2300;RX.spk=0;rxPaint(null,'Spremno');rxCount()}
+function rxGo(){RX.st='go';RX.cur=RX.trials[RX.i];RX.t0=performance.now();RX.hitN=0;RX.badN=0;RX.wN=0;RX.B=RX.ema?rxCopy(RX.ema):null;rxPaint(RX.cur,'')}
+function rxFb(txt,col,ms){RX.st='fb';RX.tNext=performance.now()+ms;rxPaint(null,txt,col)}
+function rxDone(res,rt){RX.res.push({c:RX.cur.c,limb:RX.cur.limb,res,rt:rt||0});RX.i++;
+const t=res==='ok'?Math.round(rt)+' ms':res==='kriva'?'Kriva strana':res==='tehnika'?(RX.cur.limb==='ruka'?'Treba ruka':'Treba noga'):'Bez odgovora';
+if(res==='ok')sfx('ok');else sfx('N');rxFb(t,res==='ok'?'#3ad17a':'#f5a400',res==='ok'?700:1100)}
+function rxPre(){RX.pre++;sfx('N');rxFb('Prerano!','#f5a400',900)}
+function rxFinish(){cancelAnimationFrame(rxRaf);try{if(document.fullscreenElement&&document.exitFullscreen){const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}
+if(!RX||!RX.res||!RX.res.length){RX=null;screen='rxmenu';return render()}
+RX.phase='done';const s=rxStats();const key=RXS.mode+'-'+RX.input;RX.rec=false;
+if(s.ok>=Math.ceil(RX.trials.length/2)&&s.avg&&(!RXB[key]||s.avg<RXB[key])){RXB[key]=Math.round(s.avg);RX.rec=true;try{localStorage.setItem('kumite-rxbest',JSON.stringify(RXB))}catch(e){}}
+if(RX.rec)sfx('end');screen='rxdone';render()}
+function rxStats(){const R=RX.res,ok=R.filter(x=>x.res==='ok'),rts=ok.map(x=>x.rt),avg=rts.length?rts.reduce((a,b)=>a+b,0)/rts.length:0;
+const per={};ok.forEach(x=>{const k=x.c+'-'+x.limb;(per[k]=per[k]||[]).push(x.rt)});
+return{n:R.length,ok:ok.length,avg,best:rts.length?Math.min(...rts):0,kriva:R.filter(x=>x.res==='kriva').length,teh:R.filter(x=>x.res==='tehnika').length,nema:R.filter(x=>x.res==='nema').length,per}}
+function rxTick(now,f){
+if(screen==='rxsetup'){if(f){rxEma(f,.04);rxMeters(f);rxPrev(f)}return}
+if(screen!=='rxrun'||!RX)return;
+if(f)rxPrev(f);
+const T=RXT[RXS.sens]||.07;
+if(RX.st==='fb'){if(f)rxEma(f,.15);if(now>=RX.tNext){if(RX.i>=RX.trials.length)return rxFinish();rxWait()}return}
+if(RX.st==='wait'){
+if(f){const fresh=!RX.ema;rxEma(f,.1);if(!fresh){const E=RX.ema;let mx=0;for(const c of['r','b'])for(const k of(RXS.mode==='oboje'?['t','b']:['a']))mx=Math.max(mx,f[c][k]-E[c][k]);
+RX.spk=mx>T*1.3?RX.spk+1:0;if(RX.spk>=2)return rxPre()}}
+if(now>=RX.tStim)rxGo();return}
+if(RX.st==='go'){const tg=RX.cur,lim=tg.limb==='noga'?3000:2500;
+if(f&&RX.input==='cam'){if(!RX.B)RX.B=rxCopy(f);const B=RX.B,oc=tg.c==='r'?'b':'r';
+const inc=rxReg(f,tg.c,tg.limb)-rxReg(B,tg.c,tg.limb);
+const incO=RXS.mode==='oboje'?Math.max(f[oc].t-B[oc].t,f[oc].b-B[oc].b):f[oc].a-B[oc].a;
+const wl=tg.limb==='ruka'?'b':'t',incW=RXS.mode==='oboje'?f[tg.c][wl]-B[tg.c][wl]:0;
+if(inc>T){if(!RX.hitN)RX.hitT=now;RX.hitN++;if(RX.hitN>=2)return rxDone('ok',RX.hitT-RX.t0)}else RX.hitN=0;
+if(incO>T&&incO>inc){RX.badN++;if(RX.badN>=2)return rxDone('kriva')}else RX.badN=0;
+if(incW>T&&incW>inc){RX.wN++;if(RX.wN>=2)return rxDone('tehnika')}else RX.wN=0}
+if(now-RX.t0>lim)return rxDone('nema')}}
+function rxLoopStart(){cancelAnimationFrame(rxRaf);const step=()=>{if(!RX||(screen!=='rxsetup'&&screen!=='rxrun'))return;const f=RX.input==='cam'?rxFrame():null;rxTick(performance.now(),f);rxRaf=requestAnimationFrame(step)};rxRaf=requestAnimationFrame(step)}
+function rxTouch(e){if(e.target.closest('button')||!RX||RX.input!=='touch')return;e.preventDefault();
+const r=e.currentTarget.getBoundingClientRect(),c=(e.clientX-r.left)<r.width/2?'r':'b';
+const limb=RXS.mode==='oboje'?((e.clientY-r.top)<r.height/2?'ruka':'noga'):(RXS.mode==='noge'?'noga':'ruka');const now=performance.now();
+if(RX.st==='wait')return rxPre();if(RX.st!=='go')return;
+if(c!==RX.cur.c)return rxDone('kriva');if(limb!==RX.cur.limb)return rxDone('tehnika');rxDone('ok',now-RX.t0)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'&&screen==='rxrun'&&RX&&RX.st==='go')rxFb('',null,600)});
+function rxMetRows(){return RXS.mode==='oboje'?[['r','t','Crvena gore (ruka)'],['r','b','Crvena dolje (noga)'],['b','t','Plava gore (ruka)'],['b','b','Plava dolje (noga)']]:[['r','a','Crvena'],['b','a','Plava']]}
+function rxMeters(f){const T=RXT[RXS.sens]||.07,E=RX.ema;rxMetRows().forEach(([c,k],i)=>{const row=document.getElementById('rxm'+i);if(!row)return;const inc=Math.max(0,f[c][k]-E[c][k]);
+row.querySelector('i').style.width=Math.min(100,inc/(2*T)*100)+'%';row.className='mrow'+(inc>T?' ok':'')})}
+function rxPrev(f){const cv=document.getElementById('rxprev');if(!cv||!CAM.video)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height;
+c.save();c.setTransform(-1,0,0,1,W,0);c.drawImage(CAM.video,0,0,W,H);c.restore();
+if(f){if(!CAM.ov){CAM.ov=document.createElement('canvas');CAM.ov.width=AW;CAM.ov.height=AH;CAM.ox=CAM.ov.getContext('2d');CAM.oid=CAM.ox.createImageData(AW,AH)}
+const o=CAM.oid.data;for(let p=0;p<AW*AH;p++){const k=f.mask[p],i=p*4;o[i]=k===1?255:0;o[i+1]=k?40:0;o[i+2]=k===2?255:0;o[i+3]=k?170:0}
+CAM.ox.putImageData(CAM.oid,0,0);c.imageSmoothingEnabled=false;c.drawImage(CAM.ov,0,0,W,H)}
+if(RXS.mode==='oboje'){c.strokeStyle='#fff';c.setLineDash([8,6]);c.lineWidth=2;c.beginPath();c.moveTo(0,H/2);c.lineTo(W,H/2);c.stroke();c.setLineDash([])}}
+function rxSeg(label,key,opts){return seg(label,opts.map(([v,t])=>`<button class="sec" data-rx="${key}:${v}" aria-pressed="${String(RXS[key])===String(v)}">${t}</button>`).join(''))}
+function rxGear(){return RXS.mode==='oboje'?'Crvenu rukavicu i crvenu papuču stavi na jednu stranu tijela, plave na drugu. Zaslon je podijeljen na četiri dijela: lijevo crveno, desno plavo, gore ruke, dolje noge.':'Crvenu '+(RXS.mode==='noge'?'papuču':'rukavicu')+' stavi na jednu stranu tijela, plavu na drugu. Crvena se pali na lijevoj polovici zaslona, plava na desnoj.'}
+function rxMenuView(){const rec=['cam','touch'].map(i=>RXB[RXS.mode+'-'+i]?`${i==='cam'?'s kamerom':'bez kamere'} ${RXB[RXS.mode+'-'+i]} ms`:'').filter(Boolean).join(' · ');
+return`<div class="top"><h2 style="margin:0">Trening reakcije</h2><button class="sec" data-go="menu">Natrag</button></div>
+<p class="mut">Na zaslonu se pali crvena ili plava strana. Što brže pošalji tehniku te boje prema mobitelu. Prednja kamera prepozna boju opreme i izmjeri vrijeme reakcije.</p>
+${rxSeg('Vježbaš','mode',[['ruke','Ruke'],['noge','Noge'],['oboje','Ruke i noge']])}
+${rxSeg('Broj signala','n',[[10,'10'],[20,'20'],[30,'30']])}
+${rxSeg('Osjetljivost','sens',[['niska','Niska'],['srednja','Srednja'],['visoka','Visoka']])}
+<div class="card"><b>Oprema</b><p class="mut" style="margin:4px 0 0">${rxGear()}</p></div>
+<div class="stack"><button class="big" data-go="rxcam"><b>Pokreni s kamerom</b><span>Prednja kamera mjeri kad tehnika stigne.</span></button>
+<button class="big" data-go="rxtouch"><b>Bez kamere</b><span>Dodirni osvijetljeni dio zaslona. Za probu ili kad trener drži mobitel.</span></button></div>
+${rec?`<p class="mut" style="margin-top:12px">Najbolji prosjek (${RXM[RXS.mode].toLowerCase()}): ${rec}</p>`:''}
+<p class="mut" style="margin-top:12px">Slika s kamere obrađuje se samo na ovom mobitelu. Ništa se ne snima, ne sprema ni ne šalje.</p>`}
+function rxSetupView(){let h=`<div class="top"><span class="mut">Postavljanje kamere · ${RXM[RXS.mode]}</span><button class="sec" data-go="rxmenu">Natrag</button></div>`;
+if(CAM.err)return h+`<div class="warnbar">${CAM.err}</div><div class="stack"><button class="big" data-go="rxcam"><b>Pokušaj ponovno</b></button><button class="big" data-go="rxtouch"><b>Vježbaj bez kamere</b><span>Dodirom zaslona.</span></button></div>`;
+if(!CAM.stream)return h+`<p class="wait">Pokrećem kameru ${dots}</p><p class="mut">Ako preglednik pita, dopusti kameru.</p>`;
+return h+`<canvas id="rxprev" width="320" height="240" style="width:100%;max-width:420px;display:block;margin:0 auto;border-radius:12px;background:#000"></canvas>
+<div class="rxmet">${rxMetRows().map((r,i)=>`<div class="mrow" id="rxm${i}"><b>${r[2]}</b><div class="mb"><i style="background:${r[0]==='r'?'#e0142f':'#1550e6'}"></i></div></div>`).join('')}</div>
+<ol class="mut" style="padding-left:1.2em;margin:8px 0">
+<li>${RXS.mode==='oboje'?'Postavi mobitel uspravno na visinu pojasa, 1,5 do 2 metra ispred sebe. Rukavice trebaju biti u gornjoj polovici slike, a stopala u donjoj. Crta na slici dijeli polovice.':'Postavi mobitel uspravno na visinu '+(RXS.mode==='noge'?'pojasa':'prsa')+', 1 do 2 metra ispred sebe, prednjom kamerom prema sebi.'}</li>
+<li>Pokaži redom crvenu i plavu opremu kameri tako da tehniku pošalješ prema mobitelu. Traka te boje mora prijeći crtu na sredini. Ako ne prelazi, pojačaj osjetljivost ili priđi bliže.</li>
+<li>Pozadina ne smije biti crvena ni plava. Prepoznate boje vide se obojene na slici.</li></ol>
+<div class="warnbar">Ne udaraj u mobitel. Zaustavi tehniku ispred njega.</div>
+<div class="stack"><button class="big" data-go="rxstart"><b>Počni</b><span>${RXS.n} signala. Zaslon se prebaci na cijeli ekran.</span></button></div>`}
+function rxRunView(){const g4=RXS.mode==='oboje',l=RXS.mode==='noge'?'noga':'ruka';
+const cells=g4?[['r','ruka','RUKA'],['b','ruka','RUKA'],['r','noga','NOGA'],['b','noga','NOGA']]:[['r',l,l==='noga'?'NOGA':'RUKA'],['b',l,l==='noga'?'NOGA':'RUKA']];
+return`<div id="rxstage" class="rxstage"><div class="rxgrid ${g4?'g4':'g2'}">${cells.map(([c,lb,t])=>`<div class="rxc" data-c="${c}" data-l="${lb}">${t}</div>`).join('')}</div>
+<div class="rxbar"><span id="rxcnt"></span><button class="sec" data-go="rxstop">Stop</button></div><div id="rxmsg" class="rxmsg">Spremno</div>
+${RX.input==='cam'?'<canvas id="rxprev" width="160" height="120" class="rxpv"></canvas>':''}</div>`}
+function rxDoneView(){const s=rxStats(),key=RXS.mode+'-'+RX.input;
+const per=Object.keys(RXN).filter(k=>s.per[k]).map(k=>`<div class="mrow"><b>${RXN[k]}</b><span>${Math.round(s.per[k].reduce((a,b)=>a+b,0)/s.per[k].length)} ms (${s.per[k].length}×)</span></div>`).join('');
+return`<div class="top"><span class="mut">Trening reakcije · ${RXM[RXS.mode]} · ${RX.input==='cam'?'kamera':'dodir'}</span><button class="sec" data-go="rxmenu">Izbornik</button></div>
+<div class="card"><p class="res">${s.avg?Math.round(s.avg)+' ms':'—'}</p><p style="margin:0">Prosjek točnih reakcija${s.best?' · najbrža '+Math.round(s.best)+' ms':''}</p>
+<p style="margin:6px 0 0">Točno: ${s.ok} od ${s.n} · kriva strana: ${s.kriva}${RXS.mode==='oboje'?' · kriva tehnika: '+s.teh:''} · bez odgovora: ${s.nema} · prerano: ${RX.pre}</p>
+${RX.rec?'<div class="ans"><b>Novi rekord!</b></div>':RXB[key]?`<p class="mut" style="margin:6px 0 0">Rekord: ${RXB[key]} ms</p>`:''}</div>
+${per?`<div class="card rxmet">${per}</div>`:''}
+<p class="mut">${RX.input==='cam'?'Vrijeme uključuje kašnjenje kamere i zaslona (obično 0,05 do 0,15 s). Uspoređuj rezultate na istom mobitelu i s istim postavljanjem.':'Vrijeme dodira mjeri reakciju prsta, ne udarca.'}</p>
+<div class="stack"><button class="big" data-go="rxagain"><b>Ponovi</b></button><button class="big" data-go="rxmenu"><b>Promijeni postavke</b></button></div>`}
 $.addEventListener('click',async e=>{
 const b=e.target.closest('button');if(!b||b.disabled)return;
 ac();
@@ -899,6 +1048,13 @@ if(go==='online'){msg='';screen='online';return render()}
 if(go==='cards'){screen='cards';return render()}
 if(go==='drillmenu'){screen='drillmenu';DR=null;return render()}
 if(go==='menu'){screen='menu';DR=null;return render()}
+if(go==='rxmenu'){cancelAnimationFrame(rxRaf);RX=null;screen='rxmenu';return render()}
+if(b.dataset.rx){const [k,v]=b.dataset.rx.split(':');RXS[k]=k==='n'?+v:v;rxSave();return render()}
+if(go==='rxtouch'){RX={input:'touch'};return rxBegin()}
+if(go==='rxcam'){RX={input:'cam'};screen='rxsetup';CAM.err='';render();const ok=await camStart();if(screen!=='rxsetup'||!RX)return;RX.ema=null;render();if(ok)rxLoopStart();return}
+if(go==='rxstart'){if(!CAM.stream)return;return rxBegin()}
+if(go==='rxstop')return rxFinish();
+if(go==='rxagain'){if(RX.input==='cam'){const ok=await camStart();if(!ok){screen='rxsetup';return render()}}return rxBegin()}
 if(go==='install'){if(DEFER){DEFER.prompt();try{await DEFER.userChoice}catch(err){}DEFER=null;render()}return}
 if(go==='dnext')return drillNext();
 if(go==='dshow'){const el=document.getElementById('dres');if(el&&DR&&DR.ans)mountView(el,{ai:DR.cur.ai,di:DR.ans.d,o:DR.ans.o,an:'AKA',dn:'AO'});return}

@@ -10,6 +10,7 @@ Taktička igra karate borbe (kumite) za mobitel. Igrači naizmjence biraju napad
 - **Dva igrača na jednom mobitelu:** prije svakog skrivenog izbora pojavi se zaslon da drugi igrač ne gleda.
 - **Online preko koda sobe:** jedan igrač otvori sobu i pošalje poveznicu ili kod od 5 znakova. Prvi koji uđe igra kao AO, a svi ostali koji uđu u istu sobu su gledatelji i prate borbu uživo. Ako se veza prekine ili se stranica ponovno učita, igra se sama ponovno spaja i borba se nastavlja.
 - **Trening čitanja znaka:** vidiš samo pripremu napada i biraš obranu prije isteka vremena. Tri razine: Početni (sporo, znak je opisan, 15 s za odluku), Srednji (bez opisa, 10 s) i Natjecateljski (brže, 6 s). Rekord se sprema na uređaju.
+- **Trening reakcije:** na zaslonu se pali crvena ili plava strana, a karataš što brže pošalje tehniku te boje prema mobitelu. Prednja kamera prepozna boju opreme i izmjeri vrijeme reakcije. Crvenu rukavicu i papuču stavi na jednu stranu tijela, plave na drugu. Izbor: samo ruke, samo noge (crvena lijevo, plava desno) ili ruke i noge (zaslon u četiri dijela: lijevo crveno, desno plavo, gore ruke, dolje noge). Prije početka slika kamere pokaže koje boje prepoznaje. Bez kamere se vježba dodirom zaslona. Slika s kamere ne snima se i ne šalje se nikamo.
 - **Kartice poteza:** kombinacije kao animacije sa strane i odozgo, s tekstom napada, znaka i obrane.
 
 ## Pravila u igri
@@ -51,4 +52,5 @@ U repozitoriju klikni **Add file → Upload files** i učitaj nove datoteke s is
 - Igrač koji otvori sobu neka nakon slanja poveznice vrati igru na ekran. Gost čeka do 3 minute. Ako se domaćinova stranica u međuvremenu ponovno učita, soba se nastavlja s istim kodom. Ako je zatvorena, gumb **Nastavi sobu** u izborniku vraća istu sobu.
 - Poteze na posredniku može vidjeti svatko tko zna kod sobe. Igra ne šalje imena ni druge osobne podatke.
 - Igra ne traži prijavu, ne pita za imena i nema dopisivanja. Statistika i postavke spremaju se samo na uređaju na kojem se igra.
+- Kamera radi samo na adresi github.io (https). Preglednik prvi put pita smije li igra koristiti kameru. Izmjereno vrijeme uključuje kašnjenje kamere i zaslona, pa ga uspoređuj samo na istom mobitelu.
 - Kombinacije i obrane su pojednostavljene za učenje taktike. Pravilnu tehniku pokazuje trener.
