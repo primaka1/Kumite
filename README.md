@@ -11,6 +11,10 @@ Taktička igra karate borbe (kumite) za mobitel. Igrači naizmjence biraju napad
 - **Online preko koda sobe:** jedan igrač otvori sobu i pošalje poveznicu ili kod od 5 znakova. Prvi koji uđe igra kao AO, a svi ostali koji uđu u istu sobu su gledatelji i prate borbu uživo. Ako se veza prekine ili se stranica ponovno učita, igra se sama ponovno spaja i borba se nastavlja.
 - **Trening čitanja znaka:** vidiš samo pripremu napada i biraš obranu prije isteka vremena. Tri razine: Početni (sporo, znak je opisan, 15 s za odluku), Srednji (bez opisa, 10 s) i Natjecateljski (brže, 6 s). Rekord se sprema na uređaju.
 - **Trening reakcije:** na zaslonu se pali crvena ili plava strana, a karataš što brže pošalje tehniku te boje prema mobitelu. Prednja kamera prepozna boju opreme i izmjeri vrijeme reakcije. Crvenu rukavicu i papuču stavi na jednu stranu tijela, plave na drugu. Izbor: samo ruke, samo noge (crvena lijevo, plava desno) ili ruke i noge (zaslon u četiri dijela: lijevo crveno, desno plavo, gore ruke, dolje noge). Prije početka slika kamere pokaže koje boje prepoznaje. Bez kamere se vježba dodirom zaslona. Slika s kamere ne snima se i ne šalje se nikamo.
+- **Dvoboj reakcije:** semafor upali tri crvena svjetla, a zatim zeleno. Tko prije pošalje udarac nakon zelenog, dobiva krug, a pokret prije zelenog je preran start. Igra se 3, 5 ili 7 krugova.
+  - **Na istom mobitelu:** dva natjecatelja stoje jedan pored drugog ispred mobitela. S rukavicama AKA ima crvene, a AO plave; bez rukavica kamera prati pokret, AKA stoji lijevo, AO desno.
+  - **Online:** svaki natjecatelj na svom mobitelu. Svaki mobitel sam mjeri vrijeme od zelenog do pokreta i šalje samo rezultat, pa brzina interneta ne utječe na pobjednika. Tko uđe kao treći, gleda rezultat.
+  - Oprema po izboru: s rukavicama (prepoznaje boju), bez rukavica (prepoznaje pokret) ili dodir zaslona.
 - **Kartice poteza:** kombinacije kao animacije sa strane i odozgo, s tekstom napada, znaka i obrane.
 
 ## Pravila u igri

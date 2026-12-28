@@ -91,6 +91,12 @@ ul{margin:8px 0 0;padding-left:20px}li{margin-bottom:6px}
 .rxmet .mb i{position:absolute;left:0;top:0;bottom:0;width:0}.rxmet .mb::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ink)}
 .rxmet .mrow.ok b{color:#1f9d55}
 .rxbar button{width:auto;min-height:44px;padding:8px 20px;background:#1a1f29;color:#fff;border-color:#3a4150}
+.lights{position:absolute;left:0;right:0;top:30%;transform:translateY(-50%);display:flex;justify-content:center;gap:5vmin}
+.lights i{width:22vmin;height:22vmin;border-radius:50%;background:#1c2028;border:3px solid #2a2f3a;transition:background .05s}
+.semmsg{position:absolute;left:0;right:0;top:56%;text-align:center;font:800 34px Barlow,Arial,sans-serif;padding:0 12px;pointer-events:none}
+.semres{position:absolute;left:0;right:0;top:66%;display:flex;justify-content:center;gap:12px;padding:0 12px;pointer-events:none}
+.semres .sr{flex:1;max-width:220px;border-radius:14px;padding:12px;text-align:center;opacity:.75}.semres .sr span{display:block;font-weight:700}.semres .sr b{font:800 30px Barlow,Arial,sans-serif}
+.semres .sr.aka{background:#8d0c1c}.semres .sr.ao{background:#0b3fa8}.semres .sr.w{opacity:1;outline:4px solid #fff}
 </style>
 </head>
 <body>
@@ -738,7 +744,7 @@ function installBox(){if(STANDALONE)return'';if(DEFER)return`<button class="big"
 if(IOS)return`<div class="card"><b>Instaliraj kao aplikaciju</b><p class="mut" style="margin:4px 0 0">U Safariju dodirni gumb Dijeli, pa „Dodaj na početni zaslon“.</p></div>`;return''}
 function render(){
 animToken++;
-if(CAM.stream&&screen!=='rxsetup'&&screen!=='rxrun')camStop();
+const camScr=screen==='rxsetup'||screen==='rxrun'||((screen==='du'||screen==='dusetup'||screen==='dusem')&&duNeedCam());if(CAM.stream&&!camScr)camStop();if(!/^du/.test(screen))SM=null;
 let h='';
 if(screen==='menu'){
 const pct=ST.dt?Math.round(ST.dg/ST.dt*100):null,sr=savedRoom();
@@ -750,6 +756,7 @@ ${sr?`<button class="big" data-go="resume" style="border-color:var(--gold)"><b>N
 <button class="big" data-go="online"><b>Online preko koda sobe</b><span>Svaki igrač na svom mobitelu, ostali gledaju.</span></button>
 <button class="big" data-go="drillmenu"><b>Trening čitanja znaka</b><span>Prepoznaj napad po pripremi i odaberi obranu na vrijeme.</span></button>
 <button class="big" data-go="rxmenu"><b>Trening reakcije</b><span>Pali se crvena ili plava strana: što brže pošalji ruku ili nogu te boje. Mjeri prednja kamera.</span></button>
+<button class="big" data-go="dumenu"><b>Dvoboj reakcije</b><span>Semafor: tko prije reagira na zeleno. Na istom mobitelu ili online.</span></button>
 <button class="big" data-go="cards"><b>Kartice poteza</b><span>Svaka kombinacija kao animacija, s napadom, znakom i obranom.</span></button>
 ${installBox()}
 </div>
@@ -772,6 +779,11 @@ else if(screen==='rxmenu'){h=rxMenuView()}
 else if(screen==='rxsetup'&&RX){h=rxSetupView()}
 else if(screen==='rxrun'&&RX){h=rxRunView()}
 else if(screen==='rxdone'&&RX){h=rxDoneView()}
+else if(screen==='dumenu'){h=duMenuView()}
+else if(screen==='dusetup'&&LD){h=duSetupView()}
+else if(screen==='dusem'&&(LD||DU)){h=semView()}
+else if(screen==='du'&&DU){h=duOnlineView()}
+else if(screen==='duend'&&(LD||(DU&&DU.D))){h=duEndView()}
 else if(screen==='cards'){
 h=`<div class="top"><h2 style="margin:0">Kartice poteza</h2><button class="sec" data-go="menu">Natrag</button></div><p class="mut">Crveni (AKA) napada, plavi (AO) se brani. Gumbom ispod animacije mijenjaš bočni pogled i pogled odozgo. Kombinacije u kontra gardu prikazane su u istom gardu.</p>`+
 ATT.map((a,i)=>`<div class="card"><h3>${a.n}</h3><p class="kv"><b>Vrijednost:</b> ${pts(a.p)} · <b>distanca:</b> ${(a.dist||['s']).map(x=>DN[x]).join(' ili ')}</p><p class="kv"><b>Kako izgleda:</b> ${a.seq.map(k=>KIND[k].txt).join(' → ')}</p><p class="kv"><b>Znak:</b> ${a.tell}</p><p class="kv"><b>Obrana:</b> ${a.ob}</p><div class="row" style="margin-top:10px"><button class="sec" data-card="${i}" data-v="Z">Znak</button><button class="sec" data-card="${i}" data-v="A">Napad prolazi</button><button class="sec" data-card="${i}" data-v="K">Prava obrana</button></div><div class="anim" id="ca${i}"></div></div>`).join('');
@@ -804,6 +816,9 @@ else if(screen==='game'&&g){h=game()}
 else if(screen==='game'&&mode==='spect'){h=`<div class="top"><span class="mut">Online · soba ${roomCode} · gledatelj</span><button class="sec" data-go="quit">Izlaz</button></div><div class="warnbar">Gledaš borbu.</div><p class="wait">Čekam stanje borbe ${dots}</p>`}
 $.innerHTML=h;
 if(screen==='rxrun'){const st=document.getElementById('rxstage');if(st)st.addEventListener('pointerdown',rxTouch);rxCount()}
+if(screen==='dusem'){const st=document.getElementById('sem');if(st)st.addEventListener('pointerdown',semTouch);semHead(LD||(DU&&DU.D));if(SM&&SM.st==='done'&&DU&&DU.D&&DU.D.ph==='res'){const x=DU.D.res[DU.D.res.length-1];if(x)semShowRes(x.aka,x.ao,x.w)}}
+if((screen==='du'||screen==='dusetup')&&duNeedCam()&&!CAM.stream&&!CAM.err&&!CAM.starting)duCamOn();
+if(/^du/.test(screen))duLoop();
 mountAll();
 if(screen==='game')phaseFx();
 }
@@ -926,7 +941,7 @@ try{CAM.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'use
 catch(e){CAM.err=e&&e.name==='NotAllowedError'?'Kamera nije dopuštena. U postavkama preglednika dopusti kameru za ovu stranicu i pokušaj ponovno.':'Kamera se ne može pokrenuti ('+((e&&e.name)||'greška')+').';return false}
 if(!CAM.video){const v=document.createElement('video');v.setAttribute('playsinline','');v.setAttribute('muted','');v.muted=true;v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(v);CAM.video=v;CAM.cv=document.createElement('canvas');CAM.cv.width=AW;CAM.cv.height=AH;CAM.cx=CAM.cv.getContext('2d',{willReadFrequently:true})}
 CAM.video.srcObject=CAM.stream;try{await CAM.video.play()}catch(e){}
-CAM.err='';CAM.lt=-1;return true}
+CAM.err='';CAM.lt=-1;CAM.pg=null;return true}
 // Udio crvenih i plavih piksela u gornjoj i donjoj polovici slike (slika je zrcaljena kao u ogledalu)
 function rxClassify(d,n){const half=n/2,mask=new Uint8Array(n);let rt=0,rb=0,bt=0,bb=0;
 for(let p=0,i=0;p<n;p++,i+=4){const r=d[i],g2=d[i+1],b=d[i+2];let k=0;
@@ -936,14 +951,17 @@ return{r:{t:rt/half,b:rb/half,a:(rt+rb)/n},b:{t:bt/half,b:bb/half,a:(bt+bb)/n},m
 function rxFrame(){const v=CAM.video;if(!v||!CAM.stream||v.readyState<2)return null;
 if(v.currentTime===CAM.lt)return null;CAM.lt=v.currentTime;
 const c=CAM.cx;c.save();c.setTransform(-1,0,0,1,AW,0);c.drawImage(v,0,0,AW,AH);c.restore();
-return rxClassify(c.getImageData(0,0,AW,AH).data,AW*AH)}
+const d=c.getImageData(0,0,AW,AH).data,f=rxClassify(d,AW*AH);f.m=rxMotion(d);return f}
+function rxMotion(d){const n=AW*AH,gy=new Uint8Array(n);let sum=0;for(let p=0,i=0;p<n;p++,i+=4){const v=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;gy[p]=v;sum+=v}
+const mean=sum/n,pg=CAM.pg,pm=CAM.pm;CAM.pg=gy;CAM.pm=mean;const mm=new Uint8Array(n);if(!pg)return{a:0,l:0,r:0,mm};const md=mean-pm,hw=AW/2;let l=0,r=0;
+for(let p=0;p<n;p++){if(Math.abs(gy[p]-pg[p]-md)>28){mm[p]=1;if(p%AW<hw)l++;else r++}}return{a:(l+r)/n,l:l/(n/2),r:r/(n/2),mm}}
 const rxCopy=f=>({r:{...f.r},b:{...f.b}});
 function rxEma(f,al){if(!RX.ema){RX.ema=rxCopy(f);return}for(const c of['r','b'])for(const k of['t','b','a'])RX.ema[c][k]+=(f[c][k]-RX.ema[c][k])*al}
 const rxReg=(x,c,limb)=>RXS.mode!=='oboje'?x[c].a:limb==='ruka'?x[c].t:x[c].b;
 function rxSeq(n,m){const opts=m==='oboje'?[['r','ruka'],['b','ruka'],['r','noga'],['b','noga']]:[['r',m==='noge'?'noga':'ruka'],['b',m==='noge'?'noga':'ruka']];
-const a=[];for(let i=0;i<n;i++)a.push(opts[i%opts.length]);
-for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
-for(let i=3;i<a.length;i++){if(a[i][0]===a[i-1][0]&&a[i][0]===a[i-2][0]&&a[i][0]===a[i-3][0]){for(let j=0;j<a.length;j++){if(a[j][0]!==a[i][0]&&Math.abs(j-i)>3){[a[i],a[j]]=[a[j],a[i]];break}}}}
+let a=[];for(let i=0;i<n;i++)a.push(opts[i%opts.length]);
+const runOk=x=>{let r=1;for(let i=1;i<x.length;i++){r=x[i][0]===x[i-1][0]?r+1:1;if(r>3)return false}return true};
+for(let t=0;t<200;t++){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(runOk(a))break}
 return a.map(([c,limb])=>({c,limb}))}
 function rxPaint(t,txt,col){$.querySelectorAll('#rxstage .rxc').forEach(el=>{const on=!!t&&el.dataset.c===t.c&&el.dataset.l===t.limb;el.style.background=on?(t.c==='r'?'#e0142f':'#1550e6'):'#0b0d12';el.className='rxc'+(on?' on':'')});
 const m=document.getElementById('rxmsg');if(m){m.textContent=txt||'';m.style.color=col||'#cfd3dc'}}
@@ -995,12 +1013,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
 function rxMetRows(){return RXS.mode==='oboje'?[['r','t','Crvena gore (ruka)'],['r','b','Crvena dolje (noga)'],['b','t','Plava gore (ruka)'],['b','b','Plava dolje (noga)']]:[['r','a','Crvena'],['b','a','Plava']]}
 function rxMeters(f){const T=RXT[RXS.sens]||.07,E=RX.ema;rxMetRows().forEach(([c,k],i)=>{const row=document.getElementById('rxm'+i);if(!row)return;const inc=Math.max(0,f[c][k]-E[c][k]);
 row.querySelector('i').style.width=Math.min(100,inc/(2*T)*100)+'%';row.className='mrow'+(inc>T?' ok':'')})}
-function rxPrev(f){const cv=document.getElementById('rxprev');if(!cv||!CAM.video)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height;
+function rxPrev(f,line,kind){if(line===undefined)line=RXS.mode==='oboje'?'h':null;const cv=document.getElementById('rxprev');if(!cv||!CAM.video)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height;
 c.save();c.setTransform(-1,0,0,1,W,0);c.drawImage(CAM.video,0,0,W,H);c.restore();
 if(f){if(!CAM.ov){CAM.ov=document.createElement('canvas');CAM.ov.width=AW;CAM.ov.height=AH;CAM.ox=CAM.ov.getContext('2d');CAM.oid=CAM.ox.createImageData(AW,AH)}
-const o=CAM.oid.data;for(let p=0;p<AW*AH;p++){const k=f.mask[p],i=p*4;o[i]=k===1?255:0;o[i+1]=k?40:0;o[i+2]=k===2?255:0;o[i+3]=k?170:0}
+const o=CAM.oid.data;if(kind==='m'&&f.m&&f.m.mm){const mm=f.m.mm;for(let p=0;p<AW*AH;p++){const i=p*4,k=mm[p];o[i]=255;o[i+1]=210;o[i+2]=0;o[i+3]=k?190:0}}else for(let p=0;p<AW*AH;p++){const k=f.mask[p],i=p*4;o[i]=k===1?255:0;o[i+1]=k?40:0;o[i+2]=k===2?255:0;o[i+3]=k?170:0}
 CAM.ox.putImageData(CAM.oid,0,0);c.imageSmoothingEnabled=false;c.drawImage(CAM.ov,0,0,W,H)}
-if(RXS.mode==='oboje'){c.strokeStyle='#fff';c.setLineDash([8,6]);c.lineWidth=2;c.beginPath();c.moveTo(0,H/2);c.lineTo(W,H/2);c.stroke();c.setLineDash([])}}
+if(line){c.strokeStyle='#fff';c.setLineDash([8,6]);c.lineWidth=2;c.beginPath();if(line==='h'){c.moveTo(0,H/2);c.lineTo(W,H/2)}else{c.moveTo(W/2,0);c.lineTo(W/2,H)}c.stroke();c.setLineDash([])}}
 function rxSeg(label,key,opts){return seg(label,opts.map(([v,t])=>`<button class="sec" data-rx="${key}:${v}" aria-pressed="${String(RXS[key])===String(v)}">${t}</button>`).join(''))}
 function rxGear(){return RXS.mode==='oboje'?'Crvenu rukavicu i crvenu papuču stavi na jednu stranu tijela, plave na drugu. Zaslon je podijeljen na četiri dijela: lijevo crveno, desno plavo, gore ruke, dolje noge.':'Crvenu '+(RXS.mode==='noge'?'papuču':'rukavicu')+' stavi na jednu stranu tijela, plavu na drugu. Crvena se pali na lijevoj polovici zaslona, plava na desnoj.'}
 function rxMenuView(){const rec=['cam','touch'].map(i=>RXB[RXS.mode+'-'+i]?`${i==='cam'?'s kamerom':'bez kamere'} ${RXB[RXS.mode+'-'+i]} ms`:'').filter(Boolean).join(' · ');
@@ -1039,6 +1057,175 @@ ${RX.rec?'<div class="ans"><b>Novi rekord!</b></div>':RXB[key]?`<p class="mut" s
 ${per?`<div class="card rxmet">${per}</div>`:''}
 <p class="mut">${RX.input==='cam'?'Vrijeme uključuje kašnjenje kamere i zaslona (obično 0,05 do 0,15 s). Uspoređuj rezultate na istom mobitelu i s istim postavljanjem.':'Vrijeme dodira mjeri reakciju prsta, ne udarca.'}</p>
 <div class="stack"><button class="big" data-go="rxagain"><b>Ponovi</b></button><button class="big" data-go="rxmenu"><b>Promijeni postavke</b></button></div>`}
+// ================= DVOBOJ REAKCIJE =================
+// Semafor: tri crvena svjetla pa zeleno. Svaki mobitel mjeri svoje vrijeme od zelenog do pokreta,
+// pa kašnjenje interneta ne utječe na rezultat online dvoboja.
+let DUS={eq:'glove',rounds:5};try{Object.assign(DUS,JSON.parse(localStorage.getItem('kumite-duel')||'{}'))}catch(e){}
+const duSave=()=>{try{localStorage.setItem('kumite-duel',JSON.stringify(DUS))}catch(e){}};
+const DUEQ={glove:'S rukavicama',motion:'Bez rukavica',touch:'Dodir zaslona'};
+const MT={niska:.14,srednja:.08,visoka:.045};
+let SM=null,LD=null,DU=null,duRaf=0,duMet={};
+function chVal(f,ch){if(!f)return 0;if(ch==='r')return f.r.a;if(ch==='b')return f.b.a;if(ch==='rb')return Math.max(f.r.a,f.b.a);const m=f.m;if(!m)return 0;return ch==='ml'?m.l:ch==='mr'?m.r:m.a}
+const chT=ch=>(ch[0]==='m'?MT:RXT)[RXS.sens]||.07;
+const duNeedCam=()=>(LD&&LD.eq!=='touch')||(DU&&DU.D&&DU.D.eq!=='touch'&&DU.role!=='spect');
+const duEq=()=>LD?LD.eq:DU&&DU.D?DU.D.eq:DUS.eq;
+function duChans(){const eq=duEq();if(LD)return eq==='glove'?[{id:'aka',ch:'r'},{id:'ao',ch:'b'}]:eq==='motion'?[{id:'aka',ch:'ml'},{id:'ao',ch:'mr'}]:[{id:'aka',ch:'t',side:'l'},{id:'ao',ch:'t',side:'r'}];
+const me=DU.role==='host'?'aka':'ao';return[{id:me,ch:eq==='glove'?'rb':eq==='motion'?'m':'t',side:'a'}]}
+function duWin(a,b){const af=!!(a&&a.foul),bf=!!(b&&b.foul),ar=a&&a.rt!=null?a.rt:null,br=b&&b.rt!=null?b.rt:null;
+if(af&&bf)return null;if(af)return'ao';if(bf)return'aka';if(ar!=null&&br!=null)return ar<br?'aka':br<ar?'ao':null;if(ar!=null)return'aka';if(br!=null)return'ao';return null}
+function duOver(S){const need=Math.floor(S.rounds/2)+1;return S.score.aka>=need||S.score.ao>=need||S.r>=S.rounds}
+function duWinner(S){if(S.score.aka!==S.score.ao)return S.score.aka>S.score.ao?'aka':'ao';const av=s=>{const v=S.res.map(x=>x[s]&&x[s].rt).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:1e9};const a=av('aka'),b=av('ao');return a<b?'aka':b<a?'ao':null}
+// ---- semafor ----
+function semStart(delay,chans,cb){SM={chans,t0:performance.now(),tg:0,st:'lights',n:-1,res:{},ema:{},spk:{},hit:{},hn:{},cb};SM.tg=SM.t0+2100+delay;semPaint(0);semMsg('Čekaj zeleno','#cfd3dc');semResHTML('');duLoop()}
+function semFoul(id){if(SM.res[id])return;SM.res[id]={foul:true};sfx('P');if(SM.chans.length>1)semMsg((id==='aka'?'AKA':'AO')+': preran start!','#f5a400');else semMsg('Preran start!','#f5a400')}
+function semTick(now,f){const S=SM;if(!S||S.st==='done')return;const cam=S.chans.filter(c=>c.ch!=='t');
+if(S.st==='lights'){const n=Math.min(3,Math.floor((now-S.t0)/700)+1);if(n!==S.n){S.n=n;semPaint(n)}
+ if(f)for(const c of cam){if(S.res[c.id])continue;const v=chVal(f,c.ch);if(S.ema[c.id]===undefined){S.ema[c.id]=v;continue}
+  if(now-S.t0>500){S.spk[c.id]=v-S.ema[c.id]>chT(c.ch)*1.3?(S.spk[c.id]||0)+1:0;if(S.spk[c.id]>=2){semFoul(c.id);continue}}
+  S.ema[c.id]+=(v-S.ema[c.id])*.1}
+ if(S.chans.every(c=>S.res[c.id]))return semEnd();
+ if(now>=S.tg){S.st='go';S.B={...S.ema};semPaint(-1);if(!S.chans.some(c=>S.res[c.id]))semMsg('')}return}
+if(S.st==='go'){if(f)for(const c of cam){if(S.res[c.id])continue;const v=chVal(f,c.ch);if(S.B[c.id]===undefined)S.B[c.id]=v;
+  if(v-S.B[c.id]>chT(c.ch)){if(!S.hn[c.id])S.hit[c.id]=now;S.hn[c.id]=(S.hn[c.id]||0)+1;if(S.hn[c.id]>=2)S.res[c.id]={rt:S.hit[c.id]-S.tg}}else S.hn[c.id]=0}
+ if(S.chans.every(c=>S.res[c.id])||now-S.tg>2500)semEnd()}}
+function semEnd(){const S=SM;S.chans.forEach(c=>{if(!S.res[c.id])S.res[c.id]={none:true}});S.st='done';semPaint(-2);S.cb(S.res)}
+function semTouch(e){if(e.target.closest('button')||!SM||SM.st==='done')return;const tc=SM.chans.filter(c=>c.ch==='t');if(!tc.length)return;e.preventDefault();
+const r=e.currentTarget.getBoundingClientRect(),side=(e.clientX-r.left)<r.width/2?'l':'r',c=tc.find(x=>x.side==='a'||x.side===side);if(!c||SM.res[c.id])return;
+if(SM.st==='lights')semFoul(c.id);else SM.res[c.id]={rt:performance.now()-SM.tg};
+if(SM.chans.every(x=>SM.res[x.id]))semEnd()}
+function semPaint(n){const L=$.querySelectorAll('#sem .lights i');L.forEach((el,i)=>{el.style.background=n===-1?'#18c653':n===-2?'#1c2028':i<n?'#e0142f':'#1c2028';el.style.boxShadow=n===-1?'0 0 40px #18c653':i<n&&n>0?'0 0 30px #e0142f':'none'})}
+function semMsg(t,col){const m=document.getElementById('semmsg');if(m){m.textContent=t||'';m.style.color=col||'#cfd3dc'}}
+function semResHTML(h){const e=document.getElementById('semres');if(e)e.innerHTML=h}
+const rtTxt=x=>!x?'…':x.foul?'preran start':x.none?'bez reakcije':Math.round(x.rt)+' ms';
+function semShowRes(a,b,w){semMsg(w?(w==='aka'?'AKA':'AO')+' je brži!':'Nitko ne dobiva krug',w==='aka'?'#ff5a6e':w==='ao'?'#6f9bff':'#f5a400');
+semResHTML(`<div class="sr aka${w==='aka'?' w':''}"><span>AKA</span><b>${rtTxt(a)}</b></div><div class="sr ao${w==='ao'?' w':''}"><span>AO</span><b>${rtTxt(b)}</b></div>`)}
+function semHead(S){const e=document.getElementById('semhd');if(e&&S)e.textContent=`Krug ${Math.max(1,S.r)}/${S.rounds} · AKA ${S.score.aka} : ${S.score.ao} AO`}
+function fsOn(){try{const de=document.documentElement;if(de.requestFullscreen&&!document.fullscreenElement){const p=de.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
+function fsOff(){try{if(document.fullscreenElement&&document.exitFullscreen){const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
+// ---- petlja kamere za dvoboj ----
+function duLoop(){cancelAnimationFrame(duRaf);const step=()=>{if(!/^du/.test(screen))return;const f=duNeedCam()?rxFrame():null;
+if(f){rxPrev(f,LD&&LD.eq==='motion'?'v':null,duEq()==='motion'?'m':'c');duMeters(f)}
+if(SM&&SM.st!=='done')semTick(performance.now(),f);duRaf=requestAnimationFrame(step)};duRaf=requestAnimationFrame(step)}
+function duMetRows(){const eq=duEq();if(LD||!DU)return eq==='glove'?[['r','AKA · crvene rukavice','#e0142f'],['b','AO · plave rukavice','#1550e6']]:[['ml','AKA · lijevo na slici','#e0142f'],['mr','AO · desno na slici','#1550e6']];
+return[[eq==='glove'?'rb':'m',eq==='glove'?'Tvoje rukavice':'Tvoj pokret',DU.role==='host'?'#e0142f':'#1550e6']]}
+function duMeters(f){duMetRows().forEach(([ch],i)=>{const row=document.getElementById('dum'+i);const v=chVal(f,ch);if(duMet[ch]===undefined)duMet[ch]=v;const inc=Math.max(0,v-duMet[ch]);duMet[ch]+=(v-duMet[ch])*.04;
+if(!row)return;row.querySelector('i').style.width=Math.min(100,inc/(2*chT(ch))*100)+'%';row.className='mrow'+(inc>chT(ch)?' ok':'')})}
+function duCamBlock(){if(!duNeedCam())return'';if(CAM.err)return`<div class="warnbar">${CAM.err}</div><button class="big" data-go="ducam"><b>Pokušaj ponovno s kamerom</b></button>`;
+if(!CAM.stream)return`<p class="wait">Pokrećem kameru ${dots}</p>`;
+return`<canvas id="rxprev" width="320" height="240" style="width:100%;max-width:420px;display:block;margin:0 auto 8px;border-radius:12px;background:#000"></canvas>
+<div class="rxmet">${duMetRows().map((r,i)=>`<div class="mrow" id="dum${i}"><b>${r[1]}</b><div class="mb"><i style="background:${r[2]}"></i></div></div>`).join('')}</div>`}
+function duHowTo(local){const eq=duEq();
+if(eq==='touch')return local?'AKA dodiruje lijevu, AO desnu polovicu zaslona, čim se upali zeleno.':'Dodirni zaslon čim se upali zeleno.';
+const pos=local?'Mobitel postavi uspravno, 2 do 3 metra ispred natjecatelja, prednjom kamerom prema njima. Oba natjecatelja moraju biti u slici. ':'Mobitel postavi uspravno, 1 do 2 metra ispred sebe, prednjom kamerom prema sebi. ';
+if(eq==='glove')return pos+(local?'AKA ima crvene, AO plave rukavice. ':'Stavi crvene ili plave rukavice. ')+'Kad se upali zeleno, pošalji udarac prema mobitelu. Traka mora prijeći crtu na sredini.';
+return pos+(local?'AKA stoji lijevo, AO desno, gledano prema mobitelu. Na slici se vidi crta između njih. ':'')+'Do zelenog stoj mirno u gardu: svaki pokret prije zelenog je preran start. Kad se upali zeleno, udari prema mobitelu.'}
+function semView(S){return`<div id="sem" class="rxstage"><div class="rxbar"><span id="semhd"></span><button class="sec" data-go="dustop">Stop</button></div>
+<div class="lights"><i></i><i></i><i></i></div><div id="semmsg" class="semmsg"></div><div id="semres" class="semres"></div>
+${duNeedCam()?'<canvas id="rxprev" width="160" height="120" class="rxpv"></canvas>':''}</div>`}
+// ---- dvoboj na istom mobitelu ----
+function ldBegin(){LD={id:Math.random(),eq:DUS.eq,rounds:DUS.rounds,score:{aka:0,ao:0},r:0,res:[]};if(LD.eq==='touch'){screen='dusem';render();getWake();fsOn();return ldNext(1000)}screen='dusetup';render()}
+function ldGo(){screen='dusem';render();getWake();fsOn();ldNext(1200)}
+function ldNext(wait){const id=LD.id;setTimeout(()=>{if(screen!=='dusem'||!LD||LD.id!==id)return;LD.r++;semHead(LD);
+semStart(600+Math.random()*2000,duChans(),res=>{if(!LD||LD.id!==id)return;const w=duWin(res.aka,res.ao);if(w)LD.score[w]++;LD.res.push({aka:res.aka,ao:res.ao,w});semShowRes(res.aka,res.ao,w);semHead(LD);if(w)sfx('ok');
+ if(duOver(LD))setTimeout(()=>{if(screen==='dusem'&&LD&&LD.id===id){fsOff();sfx('end');screen='duend';render()}},2800);else ldNext(3200)})},wait)}
+// ---- online dvoboj ----
+const DTOP='kumite-duel-v1/';
+function duNewD(){return{eq:DUS.eq,rounds:DUS.rounds,score:{aka:0,ao:0},r:0,ph:'lobby',ready:{aka:false,ao:false},go:null,cur:{},res:[],guest:false}}
+function duPub(topic,obj,retain){if(!DU)return false;const m=obj===''?'':JSON.stringify({...obj,f:myId,i:myId+Date.now().toString(36)+Math.random().toString(36).slice(2,6)});let ok=false;
+DU.clients.forEach(c=>{if(c.connected){try{c.publish(DTOP+DU.code+'/'+topic,m,{qos:1,retain:!!retain});ok=true}catch(e){}}});return ok}
+const duSend=(d,to)=>duPub(DU.role==='host'?'h':'g',to?{...d,to}:d);
+function duConnect(){const subs=DU.role==='host'?['g']:['h','v'];DU.clients=BROKERS.map(u=>{const c=mqtt.connect(u,{clientId:'kd'+myId+Math.random().toString(36).slice(2,6),clean:true,reconnectPeriod:2500,connectTimeout:9000,keepalive:30});
+c.on('connect',()=>{subs.forEach(s=>c.subscribe(DTOP+DU.code+'/'+s,{qos:1}));if(DU.role==='host')duSync();else duSend({t:'dh'});duRender()});
+c.on('message',(tp,buf)=>{const raw=buf.toString();if(!raw||!DU)return;let d;try{d=JSON.parse(raw)}catch(e){return}if(!d||!d.i||d.f===myId||DU.seen.has(d.i))return;DU.seen.add(d.i);if(DU.seen.size>400)DU.seen=new Set([...DU.seen].slice(-150));duMsg(d)});
+c.on('error',()=>{});return c})}
+async function duOpen(role,code){duClose();if(role==='guest'){code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){msg='Kod ima 5 znakova.';screen='dumenu';return render()}}
+DU={role,code:role==='host'?genCode():code,clients:[],seen:new Set(),D:role==='host'?duNewD():null,gid:null,gseen:0,hseen:Date.now(),ran:0,myRes:null,meReady:false,start:Date.now(),hb:null,msg:''};
+msg='';screen='du';try{history.replaceState(null,'',location.pathname+'?dvoboj='+DU.code)}catch(e){}render();getWake();
+try{await loadMqtt()}catch(e){duClose();screen='dumenu';msg='Online način se ne može učitati. Provjeri internet.';return render()}
+if(!DU)return;duConnect();DU.hb=setInterval(duBeat,1000)}
+function duClose(){if(!DU)return;clearInterval(DU.hb);if(DU.role==='host')duPub('v','',true);duSend({t:'dbye'});const cs=DU.clients;DU=null;setTimeout(()=>cs.forEach(c=>{try{c.end(true)}catch(e){}}),400);SM=null;try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function duSync(){if(!DU||DU.role!=='host')return;duSend({t:'ds',D:DU.D});duPub('v',{t:'dv',D:DU.D},true)}
+async function duCamOn(){if(CAM.starting)return;CAM.starting=true;const ok=await camStart();CAM.starting=false;if(screen==='du'||screen==='dusetup')render();return ok}
+function duBeat(){if(!DU)return;const now=Date.now(),D=DU.D;
+if(DU.role==='host'){if(DU.tk===undefined)DU.tk=0;DU.tk++;
+ const was=D.guest;D.guest=!!DU.gid&&now-DU.gseen<20000;if(was!==D.guest){if(!D.guest&&D.ph==='lobby')D.ready.ao=false;duSync();duRender()}
+ if(D.ph==='go'&&now-D.goAt>2100+D.go.delay+2500+8000){if(!D.cur.aka)D.cur.aka={none:true};if(!D.cur.ao)D.cur.ao={none:true};duResolve()}
+ if(D.ph==='res'&&now-D.resAt>4200&&D.guest)duNext();
+ if(DU.tk%2===0)duSync();return}
+if(DU.role==='guest'||DU.role==='spect'){DU.tk=(DU.tk||0)+1;if(DU.tk%2===0){if(DU.role==='guest')duSend({t:'dp',ready:DU.meReady,res:DU.myRes});else duSend({t:'dsp'})}
+ if(!D&&now-DU.start>JOIN_GIVEUP){const c=DU.code;duClose();screen='dumenu';msg='Soba '+c+' ne odgovara. Provjeri kod, a igrač koji je otvorio sobu neka igru drži otvorenu.';return render()}
+ if(!D&&DU.role==='guest'&&DU.tk%3===0)duSend({t:'dh'});
+ const lost=now-DU.hseen>15000;if(lost!==!!DU.lost){DU.lost=lost;if(screen==='du')render()}}}
+function duMsg(d){const now=Date.now();
+if(DU.role==='host'){const D=DU.D;
+ if(d.t==='dh'){if(DU.gid&&DU.gid!==d.f&&now-DU.gseen<20000){duSend({t:'dspec'},d.f);duPub('v',{t:'dv',D},true);return}
+  DU.gid=d.f;DU.gseen=now;D.guest=true;duSync();duRender();return}
+ if(d.f!==DU.gid)return;DU.gseen=now;
+ if(d.t==='dp'){if(!D.guest){D.guest=true;duSync();duRender()}if(d.ready&&!D.ready.ao&&(D.ph==='lobby'||D.ph==='ready')){D.ready.ao=true;duSync();duRender();duMaybeStart()}
+  if(d.res&&D.ph==='go'&&d.res.r===D.r&&!D.cur.ao){D.cur.ao=d.res;duResolve()}return}
+ if(d.t==='dres'&&D.ph==='go'&&d.r===D.r&&!D.cur.ao){D.cur.ao=d.res;duResolve();return}
+ if(d.t==='dready'){if(!D.ready.ao){D.ready.ao=true;duSync();duRender();duMaybeStart()}return}
+ if(d.t==='dbye'){DU.gid=null;D.guest=false;D.ready.ao=false;if(D.ph!=='end'&&D.ph!=='lobby'){D.ph='lobby';D.go=null}duSync();duRender()}return}
+if(d.to&&d.to!==myId)return;
+if(d.t==='dspec'){DU.role='spect';DU.hseen=now;if(DU.lastV)DU.D=DU.lastV;duRender();return}
+if(d.t==='dv'&&d.D){DU.lastV=d.D;if(DU.role!=='spect')return;DU.hseen=now;DU.D=d.D;duRender();return}
+if(d.t==='ds'&&d.D&&DU.role==='guest'){DU.hseen=now;DU.D=d.D;if(DU.myRes&&DU.myRes.r!==d.D.r)DU.myRes=null;
+ if(d.D.r<DU.ran){DU.ran=0;DU.shown=0}
+ if(d.D.ph==='lobby'&&!d.D.r&&DU.ended){DU.meReady=false;DU.ended=false}
+ duRender();if(d.D.ph==='go')duRun(d.D.go);return}
+if(d.t==='dbye'&&DU.role!=='host'){duClose();screen='dumenu';msg='Igrač koji je otvorio sobu zatvorio ju je.';render()}}
+function duReady(){if(!DU||!DU.D)return;if(DU.role==='host'){if(DU.D.ph==='end')return;DU.D.ready.aka=true;duSync();duRender();duMaybeStart()}else{DU.meReady=true;duSend({t:'dready'});render()}}
+function duMaybeStart(){const D=DU.D;if(D.ph!=='lobby'&&D.ph!=='ready')return;if(!(D.guest&&D.ready.aka&&D.ready.ao))return;duNext()}
+function duNext(){const D=DU.D;D.r++;D.ph='go';D.go={r:D.r,delay:Math.round(600+Math.random()*2000)};D.cur={};D.goAt=Date.now();duSync();duRender();duRun(D.go)}
+function duResolve(){const D=DU.D;if(D.ph!=='go'||!D.cur.aka||!D.cur.ao)return;const w=duWin(D.cur.aka,D.cur.ao);if(w)D.score[w]++;D.res.push({r:D.r,aka:D.cur.aka,ao:D.cur.ao,w});
+D.ph=duOver(D)?'end':'res';D.resAt=Date.now();duSync();duRender()}
+function duRun(go){if(!go||DU.ran===go.r)return;DU.ran=go.r;DU.myRes=null;if(screen!=='dusem'){screen='dusem';render()}semHead(DU.D);
+semStart(go.delay,duChans(),res=>{if(!DU)return;const me=DU.role==='host'?'aka':'ao',m=res[me];semMsg('Tvoje vrijeme: '+rtTxt(m)+' · čekam protivnika','#cfd3dc');
+ if(DU.role==='host'){if(DU.D.ph==='go'&&DU.D.r===go.r){DU.D.cur.aka=m;duResolve()}}else{DU.myRes={r:go.r,...m};duSend({t:'dres',r:go.r,res:m})}})}
+function duScreen(){const D=DU&&DU.D;if(!D)return'du';if(D.ph==='end')return'duend';if(DU.role!=='spect'&&(D.ph==='go'||D.ph==='res'))return'dusem';return'du'}
+function duRender(){if(!DU)return;const t=duScreen();
+if(t==='dusem'&&screen==='dusem'){const D=DU.D;semHead(D);if(D.ph==='res'){const x=D.res[D.res.length-1];if(x&&x.r===DU.ran&&(!SM||SM.st==='done')){semShowRes(x.aka,x.ao,x.w);if(!DU.shown||DU.shown!==x.r){DU.shown=x.r;if(x.w)sfx('ok')}}}return}
+if(t==='duend'&&screen!=='duend'){fsOff();sfx('end');DU.ended=true}
+if(t==='dusem'&&screen!=='dusem'){getWake();fsOn()}
+screen=t;render()}
+function duRevansh(){if(!DU||DU.role!=='host')return;const g0=DU.D.guest;DU.D=duNewD();DU.D.guest=g0;DU.ran=0;DU.shown=0;duSync();duRender()}
+// ---- prikazi ----
+function duSeg(label,key,opts){return seg(label,opts.map(([v,t])=>`<button class="sec" data-du="${key}:${v}" aria-pressed="${String(DUS[key])===String(v)}">${t}</button>`).join(''))}
+function duMenuView(){return`<div class="top"><h2 style="margin:0">Dvoboj reakcije</h2><button class="sec" data-go="menu">Natrag</button></div>
+<p class="mut">Semafor upali tri crvena svjetla, a zatim zeleno. Tko prije pošalje udarac nakon zelenog, dobiva krug. Pokret prije zelenog je preran start i krug ide protivniku.</p>
+${duSeg('Oprema','eq',[['glove','S rukavicama'],['motion','Bez rukavica'],['touch','Dodir']])}
+${duSeg('Krugova','rounds',[[3,'3'],[5,'5'],[7,'7']])}
+${rxSeg('Osjetljivost','sens',[['niska','Niska'],['srednja','Srednja'],['visoka','Visoka']])}
+<div class="card"><p class="mut" style="margin:0">${DUS.eq==='glove'?'Kamera prepoznaje boju rukavica. Na istom mobitelu AKA ima crvene, a AO plave rukavice. Online svatko ima crvene ili plave.':DUS.eq==='motion'?'Kamera prati samo pokret ruke, oprema nije potrebna. Do zelenog treba stajati mirno. Na istom mobitelu AKA stoji lijevo, a AO desno.':'Bez kamere. Na istom mobitelu AKA dodiruje lijevu, a AO desnu polovicu zaslona.'}</p></div>
+<div class="stack"><button class="big" data-go="dulocal"><b>Na istom mobitelu</b><span>Dva natjecatelja jedan pored drugog ispred jednog mobitela.</span></button>
+<button class="big" data-go="duhost"><b>Online: otvori sobu</b><span>Svaki natjecatelj na svom mobitelu, bilo gdje.</span></button></div>
+<div class="card"><b>Online: uđi u sobu</b><input id="ducode" maxlength="5" placeholder="KOD" autocomplete="off" style="margin:8px 0"><button class="pri" data-go="dujoin">Uđi</button></div>
+${msg?`<p class="mut">${msg}</p>`:''}
+<p class="mut">Slika s kamere obrađuje se samo na mobitelu. Ništa se ne snima ni ne šalje. Online se šalje samo izmjereno vrijeme.</p>`}
+function duSetupView(){return`<div class="top"><span class="mut">Dvoboj na istom mobitelu · ${DUEQ[LD.eq]}</span><button class="sec" data-go="dumenu">Natrag</button></div>
+${duCamBlock()}<p class="mut">${duHowTo(true)}</p><div class="warnbar">Ne udarajte u mobitel. Zaustavite udarac ispred njega i držite razmak jedan od drugoga.</div>
+<button class="big" data-go="dugo"${CAM.stream?'':' disabled'}><b>Počni dvoboj</b><span>${LD.rounds} krugova, pobjeđuje tko prvi osvoji ${Math.floor(LD.rounds/2)+1}.</span></button>`}
+function duOnlineView(){const D=DU.D,me=DU.role==='host'?'aka':'ao';let h=`<div class="top"><span class="mut">Online dvoboj · soba ${DU.code}${DU.role==='spect'?' · gledatelj':''}</span><button class="sec" data-go="duquit">Izlaz</button></div>`;
+const nc=DU.clients.filter(c=>c.connected).length;
+if(!D)return h+`<p class="wait">Ulazim u sobu ${DU.code} ${dots}</p><p class="mut">Veza s posrednicima: ${nc} od ${BROKERS.length}. Igrač koji je otvorio sobu treba držati igru otvorenu.</p>`;
+if(DU.lost)h+=`<div class="warnbar">Veza s domaćinom je prekinuta. Ponovno se spajam ${dots}</div>`;
+h+=`<div class="board"><div class="aka"><span>AKA${me==='aka'&&DU.role!=='spect'?' · ti':''}</span><b>${D.score.aka}</b></div><div class="mid">Krug<br>${D.r}/${D.rounds}</div><div class="ao"><span>AO${me==='ao'&&DU.role!=='spect'?' · ti':''}</span><b>${D.score.ao}</b></div></div>`;
+if(DU.role==='host'&&!D.guest)return h+`<p>Kod sobe:</p><div class="code">${DU.code}</div><div class="stack"><button class="pri" data-go="dushare">Pošalji poveznicu protivniku</button></div>
+<p class="wait">Čekam protivnika ${dots}</p><p class="mut">Veza s posrednicima: ${nc} od ${BROKERS.length}. Nakon slanja poveznice vrati se u igru. Oprema: ${DUEQ[D.eq].toLowerCase()}.</p>`;
+if(DU.role==='spect'){const x=D.res[D.res.length-1];return h+(x?`<div class="card"><b>Krug ${x.r}</b><p style="margin:4px 0 0">AKA: ${rtTxt(x.aka)} · AO: ${rtTxt(x.ao)}</p></div>`:'')+`<p class="mut">Gledaš dvoboj. Rezultat se osvježava nakon svakog kruga.</p>`}
+const rd=D.ready,myR=DU.role==='host'?rd.aka:(rd.ao||DU.meReady);
+h+=`<div class="card"><b>Oprema: ${DUEQ[D.eq].toLowerCase()}</b><p style="margin:6px 0 0">AKA ${rd.aka?'je spreman ✓':'se priprema'} · AO ${rd.ao?'je spreman ✓':'se priprema'}</p></div>`;
+h+=duCamBlock()+`<p class="mut">${duHowTo(false)} Kad oba igrača pritisnu Spreman, semafor se pali na oba mobitela. Svaki mobitel mjeri svoje vrijeme, pa brzina interneta ne utječe na rezultat.</p>`;
+h+=myR?`<p class="wait">Čekam protivnika ${dots}</p>`:`<button class="pri" data-go="duready"${duNeedCam()&&!CAM.stream?' disabled':''}>Spreman</button>`;
+return h}
+function duEndView(){const S=LD||DU.D,w=duWinner(S),on=!LD,me=on&&DU.role==='host'?'aka':on&&DU.role==='guest'?'ao':null;
+const rows=S.res.map((x,i)=>`<div class="mrow"><b>Krug ${i+1}</b><span><span class="aka-t">${rtTxt(x.aka)}</span> · <span class="ao-t">${rtTxt(x.ao)}</span>${x.w?' · '+(x.w==='aka'?'AKA':'AO'):''}</span></div>`).join('');
+const av=s=>{const v=S.res.map(x=>x[s]&&x[s].rt).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length)+' ms':'—'};
+return`<div class="top"><span class="mut">Dvoboj reakcije · ${DUEQ[S.eq]}</span><button class="sec" data-go="${on?'duquit':'dumenu'}">Izbornik</button></div>
+<div class="card"><p class="res">${w?(me?(w===me?'Pobijedio si!':'Protivnik je bio brži'):(w==='aka'?'AKA':'AO')+' pobjeđuje'):'Neriješeno'}</p><p style="margin:0">AKA ${S.score.aka} : ${S.score.ao} AO</p>
+<p class="mut" style="margin:6px 0 0">Prosjek reakcije: AKA ${av('aka')} · AO ${av('ao')}</p></div>
+<div class="card rxmet">${rows}</div>
+${on?DU.role==='host'?`<button class="pri" data-go="durev">Revanš</button>`:`<p class="mut">Za revanš domaćin pritisne Revanš.</p>`:`<div class="stack"><button class="big" data-go="durev"><b>Revanš</b></button></div>`}`}
 $.addEventListener('click',async e=>{
 const b=e.target.closest('button');if(!b||b.disabled)return;
 ac();
@@ -1048,6 +1235,18 @@ if(go==='online'){msg='';screen='online';return render()}
 if(go==='cards'){screen='cards';return render()}
 if(go==='drillmenu'){screen='drillmenu';DR=null;return render()}
 if(go==='menu'){screen='menu';DR=null;return render()}
+if(go==='dumenu'){LD=null;SM=null;if(DU)duClose();fsOff();screen='dumenu';return render()}
+if(b.dataset.du){const [k,v]=b.dataset.du.split(':');DUS[k]=k==='rounds'?+v:v;duSave();return render()}
+if(go==='dulocal'){CAM.err='';return ldBegin()}
+if(go==='dugo')return ldGo();
+if(go==='ducam'){CAM.err='';return render()}
+if(go==='dustop'){if(DU){duClose()}LD=null;SM=null;fsOff();screen='dumenu';return render()}
+if(go==='duquit'){duClose();LD=null;SM=null;fsOff();screen='dumenu';return render()}
+if(go==='duhost'){return duOpen('host')}
+if(go==='dujoin'){const el=document.getElementById('ducode');return duOpen('guest',el?el.value:'')}
+if(go==='duready')return duReady();
+if(go==='durev'){if(LD){return ldBegin()}return duRevansh()}
+if(go==='dushare'){const u=location.origin+location.pathname+'?dvoboj='+DU.code;try{if(navigator.share){await navigator.share({title:'Dvoboj reakcije',text:'Dvoboj reakcije, kod sobe: '+DU.code,url:u});return}}catch(err){return}try{await navigator.clipboard.writeText(u);DU.msg='Poveznica je kopirana.'}catch(err){}return render()}
 if(go==='rxmenu'){cancelAnimationFrame(rxRaf);RX=null;screen='rxmenu';return render()}
 if(b.dataset.rx){const [k,v]=b.dataset.rx.split(':');RXS[k]=k==='n'?+v:v;rxSave();return render()}
 if(go==='rxtouch'){RX={input:'touch'};return rxBegin()}
@@ -1084,10 +1283,13 @@ if(b.dataset.again)return act(me||'aka',{t:'again'});
 });
 async function go2copy(){try{await navigator.clipboard.writeText(shareUrl());msg='Poveznica je kopirana.'}catch(e){msg='Poveznica: '+shareUrl()}render()}
 $.addEventListener('keydown',e=>{if(e.target.id==='code'&&e.key==='Enter')join(e.target.value)});
+$.addEventListener('keydown',e=>{if(e.target.id==='ducode'&&e.key==='Enter')duOpen('guest',e.target.value)});
 try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 const qs=new URLSearchParams(location.search).get('soba');
 let saved=null;try{saved=JSON.parse(sessionStorage.getItem('kumite-host')||'null')}catch(e){}
-if(saved&&Date.now()-saved.t<3600000&&(!qs||qs===saved.code)){host(saved)}
+const qd=new URLSearchParams(location.search).get('dvoboj');
+if(qd){screen='dumenu';duOpen('guest',qd)}
+else if(saved&&Date.now()-saved.t<3600000&&(!qs||qs===saved.code)){host(saved)}
 else if(qs){screen='online';render();join(qs)}else render();
 }
 </script>
