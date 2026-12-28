@@ -97,6 +97,7 @@ ul{margin:8px 0 0;padding-left:20px}li{margin-bottom:6px}
 .semres{position:absolute;left:0;right:0;top:66%;display:flex;justify-content:center;gap:12px;padding:0 12px;pointer-events:none}
 .semres .sr{flex:1;max-width:220px;border-radius:14px;padding:12px;text-align:center;opacity:.75}.semres .sr span{display:block;font-weight:700}.semres .sr b{font:800 30px Barlow,Arial,sans-serif}
 .semres .sr.aka{background:#8d0c1c}.semres .sr.ao{background:#0b3fa8}.semres .sr.w{opacity:1;outline:4px solid #fff}
+.calmsg{font:800 28px Barlow,Arial,sans-serif;margin:0 0 4px;text-align:center}.calbox{text-align:center;border-color:var(--gold)}.sw{display:inline-block;width:18px;height:18px;border-radius:4px;vertical-align:-3px;border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -744,7 +745,7 @@ function installBox(){if(STANDALONE)return'';if(DEFER)return`<button class="big"
 if(IOS)return`<div class="card"><b>Instaliraj kao aplikaciju</b><p class="mut" style="margin:4px 0 0">U Safariju dodirni gumb Dijeli, pa „Dodaj na početni zaslon“.</p></div>`;return''}
 function render(){
 animToken++;
-const camScr=screen==='rxsetup'||screen==='rxrun'||((screen==='du'||screen==='dusetup'||screen==='dusem')&&duNeedCam());if(CAM.stream&&!camScr)camStop();if(!/^du/.test(screen))SM=null;
+const camScr=screen==='rxsetup'||screen==='rxrun'||((screen==='du'||screen==='dusetup'||screen==='dusem')&&duNeedCam());if(CAM.stream&&!camScr)camStop();if(!/^du/.test(screen)){SM=null;CR=null}
 let h='';
 if(screen==='menu'){
 const pct=ST.dt?Math.round(ST.dg/ST.dt*100):null,sr=savedRoom();
@@ -951,7 +952,7 @@ return{r:{t:rt/half,b:rb/half,a:(rt+rb)/n},b:{t:bt/half,b:bb/half,a:(bt+bb)/n},m
 function rxFrame(){const v=CAM.video;if(!v||!CAM.stream||v.readyState<2)return null;
 if(v.currentTime===CAM.lt)return null;CAM.lt=v.currentTime;
 const c=CAM.cx;c.save();c.setTransform(-1,0,0,1,AW,0);c.drawImage(v,0,0,AW,AH);c.restore();
-const d=c.getImageData(0,0,AW,AH).data,f=rxClassify(d,AW*AH);f.m=rxMotion(d);return f}
+const d=c.getImageData(0,0,AW,AH).data,f=rxClassify(d,AW*AH);f.m=rxMotion(d);f.d=d;return f}
 function rxMotion(d){const n=AW*AH,gy=new Uint8Array(n);let sum=0;for(let p=0,i=0;p<n;p++,i+=4){const v=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;gy[p]=v;sum+=v}
 const mean=sum/n,pg=CAM.pg,pm=CAM.pm;CAM.pg=gy;CAM.pm=mean;const mm=new Uint8Array(n);if(!pg)return{a:0,l:0,r:0,mm};const md=mean-pm,hw=AW/2;let l=0,r=0;
 for(let p=0;p<n;p++){if(Math.abs(gy[p]-pg[p]-md)>28){mm[p]=1;if(p%AW<hw)l++;else r++}}return{a:(l+r)/n,l:l/(n/2),r:r/(n/2),mm}}
@@ -1065,12 +1066,68 @@ const duSave=()=>{try{localStorage.setItem('kumite-duel',JSON.stringify(DUS))}ca
 const DUEQ={glove:'S rukavicama',motion:'Bez rukavica',touch:'Dodir zaslona'};
 const MT={niska:.14,srednja:.08,visoka:.045};
 let SM=null,LD=null,DU=null,duRaf=0,duMet={};
-function chVal(f,ch){if(!f)return 0;if(ch==='r')return f.r.a;if(ch==='b')return f.b.a;if(ch==='rb')return Math.max(f.r.a,f.b.a);const m=f.m;if(!m)return 0;return ch==='ml'?m.l:ch==='mr'?m.r:m.a}
-const chT=ch=>(ch[0]==='m'?MT:RXT)[RXS.sens]||.07;
+function chVal(f,c){if(!f)return 0;const ch=c.ch||c;if(ch==='r')return f.r.a;if(ch==='b')return f.b.a;if(ch==='rb')return Math.max(f.r.a,f.b.a);const m=f.m;if(!m)return 0;
+if(ch==='mc'){if(c.cal&&f.d)return calMatch(f,c.cal,c.reg);return c.reg==='l'?m.l:c.reg==='r'?m.r:m.a}return ch==='ml'?m.l:ch==='mr'?m.r:m.a}
+const CALMUL={niska:1.3,srednja:1,visoka:.7};
+const chT=c=>{if(c&&c.cal)return c.cal.thr*(CALMUL[RXS.sens]||1);const ch=c.ch||c;return(ch[0]==='m'?MT:RXT)[RXS.sens]||.07};
+// ---- učenje udarca (bez rukavica): referentni pokret i boja ----
+let CALS={},CR=null;
+function calBin(d,i){const r=d[i],g=d[i+1],b=d[i+2],s=r+g+b;if(s<45)return-1;const ir=Math.max(0,Math.min(15,Math.floor((r/s-.1)/.6*16))),ig=Math.max(0,Math.min(15,Math.floor((g/s-.1)/.5*16)));return(ir*16+ig)*4+Math.min(3,Math.max(r,g,b)>>6)}
+const inReg=(p,reg)=>reg==='a'||((p%AW<AW/2)===(reg==='l'));
+const regN=reg=>reg==='a'?AW*AH:AW*AH/2;
+function calMove(f,reg,want){const mm=f.m&&f.m.mm;if(!mm)return{n:0,bins:null};let n=0;const bins=want?[]:null;
+for(let p=0;p<AW*AH;p++){if(!mm[p]||!inReg(p,reg))continue;n++;if(want){const b=calBin(f.d,p*4);if(b>=0)bins.push(b,p)}}return{n:n/regN(reg),bins}}
+function calMatch(f,cal,reg){const mm=f.m.mm,d=f.d;let n=0;for(let p=0;p<AW*AH;p++){if(!mm[p]||!inReg(p,reg))continue;const b=calBin(d,p*4);if(b>=0&&cal.set[b])n++}return n/regN(reg)}
+const calKey=id=>LD?id:'me';
+function calRegs(){if(LD)return[['aka','l','AKA'],['ao','r','AO']];return[[DU&&DU.role==='host'?'aka':'ao','a','']]}
+const calDone=()=>calRegs().every(([id])=>CALS[calKey(id)]);
+function calNeeded(){return duEq()==='motion'&&!(DU&&DU.role==='spect')}
+function calStart(){CR={q:calRegs(),k:0,ph:'prep',t0:performance.now(),sec:-1};CR.q.forEach(([id])=>delete CALS[calKey(id)]);calReset();render()}
+function calReset(){Object.assign(CR,{punches:[],ref:null,refN:0,stillFg:0,stillBins:[],qt:0})}
+function calMsg(t,sub){CR.msg=t;CR.sub=sub||'';const a=document.getElementById('calmsg'),b=document.getElementById('calsub');if(a)a.textContent=t;if(b)b.textContent=CR.sub}
+function calWho(){const w=CR.q[CR.k][2];return w?w+': ':''}
+const gray=(d,i)=>(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;
+// udio piksela u području koji se razlikuju od slike mirovanja (ruka ispružena prema kameri)
+function calFg(f,reg,want){const d=f.d,R=CR.ref;let n=0;const bins=want?[]:null;for(let p=0;p<AW*AH;p++){if(!inReg(p,reg))continue;if(Math.abs(gray(d,p*4)-R[p])>30){n++;if(want){const b=calBin(d,p*4);if(b>=0)bins.push(b)}}}return{n:n/regN(reg),bins}}
+function calTick(now,f){if(!CR)return;const reg=CR.q[CR.k][1];
+if(CR.ph==='prep'){const left=Math.ceil((CR.t0+(CR.k?3000:5000)-now)/1000);if(left!==CR.sec){CR.sec=left;if(left>0){calMsg(calWho()+'stani mirno u gard',left+' s');sfx('tick')}}
+ if(left<=0){CR.ph='still';CR.t0=now;calMsg(calWho()+'miruj','Pamtim sliku mirovanja…')}return}
+if(!f||!f.d)return;
+if(CR.ph==='still'){const el=now-CR.t0;
+ if(el<600){if(!CR.ref)CR.ref=new Float32Array(AW*AH);for(let p=0;p<AW*AH;p++)CR.ref[p]+=gray(f.d,p*4);CR.refN++;return}
+ if(CR.refN&&!CR.refDone){for(let p=0;p<AW*AH;p++)CR.ref[p]/=CR.refN;CR.refDone=true}
+ CR.stillFg=Math.max(CR.stillFg,calFg(f,reg,false).n);const mv=calMove(f,reg,true);if(CR.stillBins.length<60)CR.stillBins.push(mv.bins);
+ if(el>1600){CR.ph='wait';CR.t0=now;sfx('ok');calMsg(calWho()+'udari prema mobitelu','Udarac 1 od 3')}return}
+const start=Math.max(.04,CR.stillFg*2.5),quiet=Math.max(.025,CR.stillFg*1.5);const fg=calFg(f,reg,CR.ph==='punch');
+if(CR.ph==='wait'){if(fg.n>start){CR.ph='punch';CR.pt=now;CR.peak=0;CR.peakBins=[];CR.frames=[];CR.qt=0}
+ else{if(fg.n<quiet)for(let p=0;p<AW*AH;p++)if(inReg(p,reg))CR.ref[p]+=(gray(f.d,p*4)-CR.ref[p])*.05;
+  if(now-CR.t0>7000){CR.t0=now;calMsg(calWho()+'udari prema mobitelu','Nisam vidio udarac. Priđi bliže ili udari jače. Udarac '+(CR.punches.length+1)+' od 3')}return}}
+if(CR.ph==='punch'){const mv=calMove(f,reg,true);CR.frames.push(mv.bins);
+ if(fg.n>CR.peak){CR.peak=fg.n;CR.peakBins=fg.bins||[]}
+ if(fg.n<quiet){if(!CR.qt)CR.qt=now}else CR.qt=0;
+ if((CR.qt&&now-CR.qt>250)||now-CR.pt>1500){CR.punches.push({bins:CR.peakBins,frames:CR.frames});sfx('ok');
+  if(CR.punches.length<3){CR.ph='wait';CR.t0=now;calMsg(calWho()+'vrati se u gard i udari ponovno','Udarac '+(CR.punches.length+1)+' od 3')}else calFinish()}}}
+function calFinish(){const h=new Float32Array(1024);let tot=0;CR.punches.forEach(pu=>{pu.bins.forEach(b=>{h[b]++;tot++})});
+const ord=[...h.keys()].filter(k=>h[k]>0).sort((a,b)=>h[b]-h[a]),set=new Uint8Array(1024);let cum=0;const top=h[ord[0]]||0;
+for(const k of ord){if(cum<tot*.65||h[k]>=top*.25){set[k]=1;cum+=h[k]}else break}
+let R=0,G=0,B=0,W=0;for(const k of ord){if(!set[k])continue;const ir=Math.floor(k/64),ig=Math.floor(k/4)%16,iv=k%4,cr=.1+(ir+.5)/16*.6,cg=.1+(ig+.5)/16*.5,cb=Math.max(0,1-cr-cg),mx=Math.max(cr,cg,cb),v=iv*64+32;R+=cr/mx*v*h[k];G+=cg/mx*v*h[k];B+=cb/mx*v*h[k];W+=h[k]}
+const sw=W?[R/W,G/W,B/W].map(x=>Math.round(Math.min(255,x))):[200,200,200];
+const rn=regN(CR.q[CR.k][1]),frac=bs=>{let n=0;for(let i=0;i<bs.length;i+=2)if(set[bs[i]])n++;return n/rn};
+const peaks=CR.punches.map(pu=>pu.frames.reduce((m,bs)=>Math.max(m,frac(bs)),0)),still=CR.stillBins.reduce((m,bs)=>Math.max(m,frac(bs)),0);
+let thr=Math.min(.35,Math.max(.01,.45*Math.min(...peaks)));thr=Math.max(thr,still*1.8+.004);
+const [id]=CR.q[CR.k];CALS[calKey(id)]={set,thr,sw,weak:Math.min(...peaks)<.025};
+if(CR.k<CR.q.length-1){CR.k++;CR.ph='prep';CR.t0=performance.now();CR.sec=-1;CR.refDone=false;calReset();sfx('K');render();return}
+CR=null;sfx('K');render()}
+function calView(){if(!calNeeded()||!CAM.stream)return'';
+if(CR)return`<div class="card calbox"><p id="calmsg" class="calmsg">${CR.msg||''}</p><p id="calsub" class="mut" style="margin:0">${CR.sub||''}</p></div>`;
+const rows=calRegs().map(([id,,w])=>{const c=CALS[calKey(id)];return`<p style="margin:4px 0">${w?`<b class="${id}-t">${w}</b>: `:''}${c?`udarac naučen ✓ <span class="sw" style="background:rgb(${c.sw})"></span>${c.weak?' <span class="mut">(slabo vidljiv, priđi bliže pa ponovi)</span>':''}`:'udarac još nije naučen'}</p>`}).join('');
+return`<div class="card"><b>Učenje udarca</b><p class="mut" style="margin:4px 0 6px">Kamera prvo izmjeri ${LD?'oba natjecatelja':'te'} dok miruju u gardu, a zatim tri udarca prema mobitelu. Iz njih nauči pokret i boju ruke ili rukava i po tome prepoznaje udarac.${LD?' Prvo uči AKA (lijevo), zatim AO (desno).':''} Nakon pritiska imaš 5 sekundi da staneš na mjesto.</p>${rows}
+<button class="${calDone()?'sec':'pri'}" data-go="calgo">${calDone()?'Ponovi učenje':'Nauči udarac'}</button></div>`}
+
 const duNeedCam=()=>(LD&&LD.eq!=='touch')||(DU&&DU.D&&DU.D.eq!=='touch'&&DU.role!=='spect');
 const duEq=()=>LD?LD.eq:DU&&DU.D?DU.D.eq:DUS.eq;
-function duChans(){const eq=duEq();if(LD)return eq==='glove'?[{id:'aka',ch:'r'},{id:'ao',ch:'b'}]:eq==='motion'?[{id:'aka',ch:'ml'},{id:'ao',ch:'mr'}]:[{id:'aka',ch:'t',side:'l'},{id:'ao',ch:'t',side:'r'}];
-const me=DU.role==='host'?'aka':'ao';return[{id:me,ch:eq==='glove'?'rb':eq==='motion'?'m':'t',side:'a'}]}
+function duChans(){const eq=duEq();if(LD)return eq==='glove'?[{id:'aka',ch:'r'},{id:'ao',ch:'b'}]:eq==='motion'?[{id:'aka',ch:'mc',reg:'l',cal:CALS.aka},{id:'ao',ch:'mc',reg:'r',cal:CALS.ao}]:[{id:'aka',ch:'t',side:'l'},{id:'ao',ch:'t',side:'r'}];
+const me=DU.role==='host'?'aka':'ao';return[eq==='motion'?{id:me,ch:'mc',reg:'a',cal:CALS.me}:{id:me,ch:eq==='glove'?'rb':'t',side:'a'}]}
 function duWin(a,b){const af=!!(a&&a.foul),bf=!!(b&&b.foul),ar=a&&a.rt!=null?a.rt:null,br=b&&b.rt!=null?b.rt:null;
 if(af&&bf)return null;if(af)return'ao';if(bf)return'aka';if(ar!=null&&br!=null)return ar<br?'aka':br<ar?'ao':null;if(ar!=null)return'aka';if(br!=null)return'ao';return null}
 function duOver(S){const need=Math.floor(S.rounds/2)+1;return S.score.aka>=need||S.score.ao>=need||S.r>=S.rounds}
@@ -1080,13 +1137,13 @@ function semStart(delay,chans,cb){SM={chans,t0:performance.now(),tg:0,st:'lights
 function semFoul(id){if(SM.res[id])return;SM.res[id]={foul:true};sfx('P');if(SM.chans.length>1)semMsg((id==='aka'?'AKA':'AO')+': preran start!','#f5a400');else semMsg('Preran start!','#f5a400')}
 function semTick(now,f){const S=SM;if(!S||S.st==='done')return;const cam=S.chans.filter(c=>c.ch!=='t');
 if(S.st==='lights'){const n=Math.min(3,Math.floor((now-S.t0)/700)+1);if(n!==S.n){S.n=n;semPaint(n)}
- if(f)for(const c of cam){if(S.res[c.id])continue;const v=chVal(f,c.ch);if(S.ema[c.id]===undefined){S.ema[c.id]=v;continue}
-  if(now-S.t0>500){S.spk[c.id]=v-S.ema[c.id]>chT(c.ch)*1.3?(S.spk[c.id]||0)+1:0;if(S.spk[c.id]>=2){semFoul(c.id);continue}}
+ if(f)for(const c of cam){if(S.res[c.id])continue;const v=chVal(f,c);if(S.ema[c.id]===undefined){S.ema[c.id]=v;continue}
+  if(now-S.t0>500){S.spk[c.id]=v-S.ema[c.id]>chT(c)*(c.cal?1.15:1.3)?(S.spk[c.id]||0)+1:0;if(S.spk[c.id]>=2){semFoul(c.id);continue}}
   S.ema[c.id]+=(v-S.ema[c.id])*.1}
  if(S.chans.every(c=>S.res[c.id]))return semEnd();
  if(now>=S.tg){S.st='go';S.B={...S.ema};semPaint(-1);if(!S.chans.some(c=>S.res[c.id]))semMsg('')}return}
-if(S.st==='go'){if(f)for(const c of cam){if(S.res[c.id])continue;const v=chVal(f,c.ch);if(S.B[c.id]===undefined)S.B[c.id]=v;
-  if(v-S.B[c.id]>chT(c.ch)){if(!S.hn[c.id])S.hit[c.id]=now;S.hn[c.id]=(S.hn[c.id]||0)+1;if(S.hn[c.id]>=2)S.res[c.id]={rt:S.hit[c.id]-S.tg}}else S.hn[c.id]=0}
+if(S.st==='go'){if(f)for(const c of cam){if(S.res[c.id])continue;const v=chVal(f,c);if(S.B[c.id]===undefined)S.B[c.id]=v;
+  if(v-S.B[c.id]>chT(c)){if(!S.hn[c.id])S.hit[c.id]=now;S.hn[c.id]=(S.hn[c.id]||0)+1;if(S.hn[c.id]>=2)S.res[c.id]={rt:S.hit[c.id]-S.tg}}else S.hn[c.id]=0}
  if(S.chans.every(c=>S.res[c.id])||now-S.tg>2500)semEnd()}}
 function semEnd(){const S=SM;S.chans.forEach(c=>{if(!S.res[c.id])S.res[c.id]={none:true}});S.st='done';semPaint(-2);S.cb(S.res)}
 function semTouch(e){if(e.target.closest('button')||!SM||SM.st==='done')return;const tc=SM.chans.filter(c=>c.ch==='t');if(!tc.length)return;e.preventDefault();
@@ -1105,25 +1162,25 @@ function fsOff(){try{if(document.fullscreenElement&&document.exitFullscreen){con
 // ---- petlja kamere za dvoboj ----
 function duLoop(){cancelAnimationFrame(duRaf);const step=()=>{if(!/^du/.test(screen))return;const f=duNeedCam()?rxFrame():null;
 if(f){rxPrev(f,LD&&LD.eq==='motion'?'v':null,duEq()==='motion'?'m':'c');duMeters(f)}
-if(SM&&SM.st!=='done')semTick(performance.now(),f);duRaf=requestAnimationFrame(step)};duRaf=requestAnimationFrame(step)}
-function duMetRows(){const eq=duEq();if(LD||!DU)return eq==='glove'?[['r','AKA · crvene rukavice','#e0142f'],['b','AO · plave rukavice','#1550e6']]:[['ml','AKA · lijevo na slici','#e0142f'],['mr','AO · desno na slici','#1550e6']];
-return[[eq==='glove'?'rb':'m',eq==='glove'?'Tvoje rukavice':'Tvoj pokret',DU.role==='host'?'#e0142f':'#1550e6']]}
-function duMeters(f){duMetRows().forEach(([ch],i)=>{const row=document.getElementById('dum'+i);const v=chVal(f,ch);if(duMet[ch]===undefined)duMet[ch]=v;const inc=Math.max(0,v-duMet[ch]);duMet[ch]+=(v-duMet[ch])*.04;
-if(!row)return;row.querySelector('i').style.width=Math.min(100,inc/(2*chT(ch))*100)+'%';row.className='mrow'+(inc>chT(ch)?' ok':'')})}
+if(CR)calTick(performance.now(),f);if(SM&&SM.st!=='done')semTick(performance.now(),f);duRaf=requestAnimationFrame(step)};duRaf=requestAnimationFrame(step)}
+function duMetRows(){const eq=duEq();if(LD||!DU)return eq==='glove'?[[{ch:'r'},'AKA · crvene rukavice','#e0142f'],[{ch:'b'},'AO · plave rukavice','#1550e6']]:[[{ch:'mc',reg:'l',cal:CALS.aka},'AKA · lijevo na slici','#e0142f'],[{ch:'mc',reg:'r',cal:CALS.ao},'AO · desno na slici','#1550e6']];
+return[[eq==='glove'?{ch:'rb'}:{ch:'mc',reg:'a',cal:CALS.me},eq==='glove'?'Tvoje rukavice':'Tvoj udarac',DU.role==='host'?'#e0142f':'#1550e6']]}
+function duMeters(f){duMetRows().forEach(([c],i)=>{const row=document.getElementById('dum'+i);const k=i+(c.cal?'c':'');const v=chVal(f,c);if(duMet[k]===undefined)duMet[k]=v;const inc=Math.max(0,v-duMet[k]);duMet[k]+=(v-duMet[k])*.04;
+if(!row)return;const T=chT(c);row.querySelector('i').style.width=Math.min(100,inc/(2*T)*100)+'%';row.className='mrow'+(inc>T?' ok':'')})}
 function duCamBlock(){if(!duNeedCam())return'';if(CAM.err)return`<div class="warnbar">${CAM.err}</div><button class="big" data-go="ducam"><b>Pokušaj ponovno s kamerom</b></button>`;
 if(!CAM.stream)return`<p class="wait">Pokrećem kameru ${dots}</p>`;
 return`<canvas id="rxprev" width="320" height="240" style="width:100%;max-width:420px;display:block;margin:0 auto 8px;border-radius:12px;background:#000"></canvas>
-<div class="rxmet">${duMetRows().map((r,i)=>`<div class="mrow" id="dum${i}"><b>${r[1]}</b><div class="mb"><i style="background:${r[2]}"></i></div></div>`).join('')}</div>`}
+${CR?'':`<div class="rxmet">${duMetRows().map((r,i)=>`<div class="mrow" id="dum${i}"><b>${r[1]}</b><div class="mb"><i style="background:${r[2]}"></i></div></div>`).join('')}</div>`}${calView()}`}
 function duHowTo(local){const eq=duEq();
 if(eq==='touch')return local?'AKA dodiruje lijevu, AO desnu polovicu zaslona, čim se upali zeleno.':'Dodirni zaslon čim se upali zeleno.';
 const pos=local?'Mobitel postavi uspravno, 2 do 3 metra ispred natjecatelja, prednjom kamerom prema njima. Oba natjecatelja moraju biti u slici. ':'Mobitel postavi uspravno, 1 do 2 metra ispred sebe, prednjom kamerom prema sebi. ';
 if(eq==='glove')return pos+(local?'AKA ima crvene, AO plave rukavice. ':'Stavi crvene ili plave rukavice. ')+'Kad se upali zeleno, pošalji udarac prema mobitelu. Traka mora prijeći crtu na sredini.';
-return pos+(local?'AKA stoji lijevo, AO desno, gledano prema mobitelu. Na slici se vidi crta između njih. ':'')+'Do zelenog stoj mirno u gardu: svaki pokret prije zelenog je preran start. Kad se upali zeleno, udari prema mobitelu.'}
+return pos+(local?'AKA stoji lijevo, AO desno, gledano prema mobitelu. Na slici se vidi crta između njih. ':'')+'Prvo pritisni Nauči udarac. Do zelenog stoj mirno u gardu: svaki pokret prije zelenog je preran start. Kad se upali zeleno, udari prema mobitelu.'}
 function semView(S){return`<div id="sem" class="rxstage"><div class="rxbar"><span id="semhd"></span><button class="sec" data-go="dustop">Stop</button></div>
 <div class="lights"><i></i><i></i><i></i></div><div id="semmsg" class="semmsg"></div><div id="semres" class="semres"></div>
 ${duNeedCam()?'<canvas id="rxprev" width="160" height="120" class="rxpv"></canvas>':''}</div>`}
 // ---- dvoboj na istom mobitelu ----
-function ldBegin(){LD={id:Math.random(),eq:DUS.eq,rounds:DUS.rounds,score:{aka:0,ao:0},r:0,res:[]};if(LD.eq==='touch'){screen='dusem';render();getWake();fsOn();return ldNext(1000)}screen='dusetup';render()}
+function ldBegin(){if(!LD)CALS={};CR=null;LD={id:Math.random(),eq:DUS.eq,rounds:DUS.rounds,score:{aka:0,ao:0},r:0,res:[]};if(LD.eq==='touch'){screen='dusem';render();getWake();fsOn();return ldNext(1000)}screen='dusetup';render()}
 function ldGo(){screen='dusem';render();getWake();fsOn();ldNext(1200)}
 function ldNext(wait){const id=LD.id;setTimeout(()=>{if(screen!=='dusem'||!LD||LD.id!==id)return;LD.r++;semHead(LD);
 semStart(600+Math.random()*2000,duChans(),res=>{if(!LD||LD.id!==id)return;const w=duWin(res.aka,res.ao);if(w)LD.score[w]++;LD.res.push({aka:res.aka,ao:res.ao,w});semShowRes(res.aka,res.ao,w);semHead(LD);if(w)sfx('ok');
@@ -1139,7 +1196,7 @@ c.on('connect',()=>{subs.forEach(s=>c.subscribe(DTOP+DU.code+'/'+s,{qos:1}));if(
 c.on('message',(tp,buf)=>{const raw=buf.toString();if(!raw||!DU)return;let d;try{d=JSON.parse(raw)}catch(e){return}if(!d||!d.i||d.f===myId||DU.seen.has(d.i))return;DU.seen.add(d.i);if(DU.seen.size>400)DU.seen=new Set([...DU.seen].slice(-150));duMsg(d)});
 c.on('error',()=>{});return c})}
 async function duOpen(role,code){duClose();if(role==='guest'){code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){msg='Kod ima 5 znakova.';screen='dumenu';return render()}}
-DU={role,code:role==='host'?genCode():code,clients:[],seen:new Set(),D:role==='host'?duNewD():null,gid:null,gseen:0,hseen:Date.now(),ran:0,myRes:null,meReady:false,start:Date.now(),hb:null,msg:''};
+CALS={};CR=null;DU={role,code:role==='host'?genCode():code,clients:[],seen:new Set(),D:role==='host'?duNewD():null,gid:null,gseen:0,hseen:Date.now(),ran:0,myRes:null,meReady:false,start:Date.now(),hb:null,msg:''};
 msg='';screen='du';try{history.replaceState(null,'',location.pathname+'?dvoboj='+DU.code)}catch(e){}render();getWake();
 try{await loadMqtt()}catch(e){duClose();screen='dumenu';msg='Online način se ne može učitati. Provjeri internet.';return render()}
 if(!DU)return;duConnect();DU.hb=setInterval(duBeat,1000)}
@@ -1204,7 +1261,7 @@ ${msg?`<p class="mut">${msg}</p>`:''}
 <p class="mut">Slika s kamere obrađuje se samo na mobitelu. Ništa se ne snima ni ne šalje. Online se šalje samo izmjereno vrijeme.</p>`}
 function duSetupView(){return`<div class="top"><span class="mut">Dvoboj na istom mobitelu · ${DUEQ[LD.eq]}</span><button class="sec" data-go="dumenu">Natrag</button></div>
 ${duCamBlock()}<p class="mut">${duHowTo(true)}</p><div class="warnbar">Ne udarajte u mobitel. Zaustavite udarac ispred njega i držite razmak jedan od drugoga.</div>
-<button class="big" data-go="dugo"${CAM.stream?'':' disabled'}><b>Počni dvoboj</b><span>${LD.rounds} krugova, pobjeđuje tko prvi osvoji ${Math.floor(LD.rounds/2)+1}.</span></button>`}
+<button class="big" data-go="dugo"${CAM.stream&&!CR&&(!calNeeded()||calDone())?'':' disabled'}><b>Počni dvoboj</b><span>${LD.rounds} krugova, pobjeđuje tko prvi osvoji ${Math.floor(LD.rounds/2)+1}.</span></button>`}
 function duOnlineView(){const D=DU.D,me=DU.role==='host'?'aka':'ao';let h=`<div class="top"><span class="mut">Online dvoboj · soba ${DU.code}${DU.role==='spect'?' · gledatelj':''}</span><button class="sec" data-go="duquit">Izlaz</button></div>`;
 const nc=DU.clients.filter(c=>c.connected).length;
 if(!D)return h+`<p class="wait">Ulazim u sobu ${DU.code} ${dots}</p><p class="mut">Veza s posrednicima: ${nc} od ${BROKERS.length}. Igrač koji je otvorio sobu treba držati igru otvorenu.</p>`;
@@ -1216,7 +1273,7 @@ if(DU.role==='spect'){const x=D.res[D.res.length-1];return h+(x?`<div class="car
 const rd=D.ready,myR=DU.role==='host'?rd.aka:(rd.ao||DU.meReady);
 h+=`<div class="card"><b>Oprema: ${DUEQ[D.eq].toLowerCase()}</b><p style="margin:6px 0 0">AKA ${rd.aka?'je spreman ✓':'se priprema'} · AO ${rd.ao?'je spreman ✓':'se priprema'}</p></div>`;
 h+=duCamBlock()+`<p class="mut">${duHowTo(false)} Kad oba igrača pritisnu Spreman, semafor se pali na oba mobitela. Svaki mobitel mjeri svoje vrijeme, pa brzina interneta ne utječe na rezultat.</p>`;
-h+=myR?`<p class="wait">Čekam protivnika ${dots}</p>`:`<button class="pri" data-go="duready"${duNeedCam()&&!CAM.stream?' disabled':''}>Spreman</button>`;
+h+=myR?`<p class="wait">Čekam protivnika ${dots}</p>`:`<button class="pri" data-go="duready"${(duNeedCam()&&!CAM.stream)||CR||(calNeeded()&&!calDone())?' disabled':''}>Spreman</button>${calNeeded()&&!calDone()?'<p class="mut">Spreman se može pritisnuti nakon učenja udarca.</p>':''}`;
 return h}
 function duEndView(){const S=LD||DU.D,w=duWinner(S),on=!LD,me=on&&DU.role==='host'?'aka':on&&DU.role==='guest'?'ao':null;
 const rows=S.res.map((x,i)=>`<div class="mrow"><b>Krug ${i+1}</b><span><span class="aka-t">${rtTxt(x.aka)}</span> · <span class="ao-t">${rtTxt(x.ao)}</span>${x.w?' · '+(x.w==='aka'?'AKA':'AO'):''}</span></div>`).join('');
@@ -1239,6 +1296,7 @@ if(go==='dumenu'){LD=null;SM=null;if(DU)duClose();fsOff();screen='dumenu';return
 if(b.dataset.du){const [k,v]=b.dataset.du.split(':');DUS[k]=k==='rounds'?+v:v;duSave();return render()}
 if(go==='dulocal'){CAM.err='';return ldBegin()}
 if(go==='dugo')return ldGo();
+if(go==='calgo'){if(CAM.stream)calStart();return}
 if(go==='ducam'){CAM.err='';return render()}
 if(go==='dustop'){if(DU){duClose()}LD=null;SM=null;fsOff();screen='dumenu';return render()}
 if(go==='duquit'){duClose();LD=null;SM=null;fsOff();screen='dumenu';return render()}

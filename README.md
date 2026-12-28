@@ -15,6 +15,7 @@ Taktička igra karate borbe (kumite) za mobitel. Igrači naizmjence biraju napad
   - **Na istom mobitelu:** dva natjecatelja stoje jedan pored drugog ispred mobitela. S rukavicama AKA ima crvene, a AO plave; bez rukavica kamera prati pokret, AKA stoji lijevo, AO desno.
   - **Online:** svaki natjecatelj na svom mobitelu. Svaki mobitel sam mjeri vrijeme od zelenog do pokreta i šalje samo rezultat, pa brzina interneta ne utječe na pobjednika. Tko uđe kao treći, gleda rezultat.
   - Oprema po izboru: s rukavicama (prepoznaje boju), bez rukavica (prepoznaje pokret) ili dodir zaslona.
+  - Bez rukavica igra najprije uči udarac: karataš 1,5 s miruje u gardu, zatim 3 puta udari prema mobitelu. Kamera zapamti sliku mirovanja i boju ruke ili rukava, pa poslije broji samo pokret te boje. Na istom mobitelu uči prvo AKA, zatim AO.
 - **Kartice poteza:** kombinacije kao animacije sa strane i odozgo, s tekstom napada, znaka i obrane.
 
 ## Pravila u igri
