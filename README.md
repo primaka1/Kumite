@@ -23,8 +23,15 @@ Taktička igra karate borbe (kumite) za mobitel. Igrači naizmjence biraju napad
 - **Sat za runde:** broj rundi, trajanje runde, pauza, priprema i najava kraja. Ima gotove postavke za kumite, boks i intervale. Gong označava početak i kraj runde.
 - **Semafor:** vrijeme, yuko, waza-ari, ippon, senshu i opomene (Chui 1 do 3, Hansoku chui, Hansoku). Signal na 15 sekundi do kraja, kraj kod prednosti od 8 bodova. Izjednačenu borbu odlučuju redom senshu, broj ippona, broj waza-arija i hantei. Pravila su pojednostavljena prema WKF-u za 2026. i semafor nije službeni.
 - **Turnir:** organizator otvori turnir i pošalje kod ili poveznicu, a ekipe se prijave sa svojih mobitela. Igra napravi slučajan ždrijeb na ispadanje (2 do 64 ekipe, 1, 3 ili 5 borbi po susretu, po želji borba za 3. mjesto). Rezultat sa semafora sam se upisuje u ždrijeb, a svi s kodom prate borbe uživo. Turnir se sprema na uređaju organizatora i samo ga on vodi.
+- **Turnir u igri:** isti ždrijeb, ali se borbe igraju u aplikaciji. Nalazi se pod Online preko koda sobe (Kumite igra) i pod Dvoboj reakcije. Svatko uđe istim kodom sa svog mobitela i upiše ime ili nadimak. Kad je protivnik poznat, oba igrača pritisnu Igraj, igra ih spoji i sama upiše rezultat. Svi parovi mogu igrati istodobno. Neriješena borba bez senshua ide u produžetak.
+- **Rok prijava:** organizator može zadati koliko dugo su prijave otvorene. Kad rok istekne, prijave se zaključaju i turnir sam krene. Gumb Pokreni turnir to radi i ranije.
+- **Obavijesti:** igra javi kad protivnik uđe ili te čeka, kad si na redu i kad je ždrijeb gotov. Igra mora ostati otvorena u pozadini. Na iPhoneu rade samo kad je igra dodana na početni zaslon.
 - **Veliki zaslon (TV):** na TV-u u pregledniku otvori https://primaka1.github.io/Kumite/?tv i na mobitelu upiši kod koji se pojavi. TV prikazuje semafor, sat ili ždrijeb, a mobitel je daljinski. S računalom spojenim na TV prikaz se otvori u drugom prozoru i radi bez interneta.
 - Nazivi ekipa idu preko javnog posrednika i vidi ih svatko tko zna kod. Za djecu upiši naziv ekipe ili nadimak, ne ime i prezime.
+
+## Jezik
+
+Na naslovnoj strani bira se HR ili ENG. Svaki uređaj pamti svoj jezik, pa igrači u istoj sobi mogu koristiti različite jezike. Prijevod je u `index.html` u popisu `EN`.
 
 ## Izgled
 
