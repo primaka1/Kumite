@@ -162,6 +162,71 @@ ul{margin:4px 0 0;padding-left:20px}li{margin-bottom:6px}
 .semres .sr.aka{background:#c8102e}.semres .sr.ao{background:#0b45b8}.semres .sr.w{opacity:1;outline:4px solid #fff}
 .calmsg{font:italic 900 34px/1 var(--cond);margin:0 0 4px;text-align:center}.calbox{text-align:center;border-color:var(--gold)}.sw{display:inline-block;width:18px;height:18px;vertical-align:-3px;border:1px solid var(--line)}
 button.pri.ao{background:var(--blue)}
+/* sat za runde, natjecateljski semafor, turnir */
+.step{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-weight:600}
+.step div{display:flex;align-items:center}.step button{width:52px;min-height:48px;padding:0;text-align:center;font:700 28px/1 var(--cond)}
+.step b{font:700 30px/1 var(--cond);min-width:86px;text-align:center;font-variant-numeric:tabular-nums}
+.fullb{position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:manipulation;-webkit-user-select:none;user-select:none;overflow:auto}
+.fullb button{text-align:center}.fullb button:focus-visible{outline-color:var(--gold);box-shadow:none}
+.robar,.sbbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 6px 6px 14px;font-weight:600;font-size:16px}
+.robar button,.sbbar button{width:auto;min-height:44px;background:none;color:#fff;text-decoration:underline;text-underline-offset:4px;font-size:15px;padding:0 10px}
+.romid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 10px}
+.roph{font:italic 900 min(17vw,15vh)/.9 var(--cond);text-transform:uppercase}
+.rotime{font:700 min(47vw,46vh)/.9 var(--cond);font-variant-numeric:tabular-nums}
+.rotime.w{color:var(--gold)}
+.ropips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:520px;margin-top:14px}.ropips i{width:22px;height:10px;background:rgba(0,0,0,.35)}.ropips i.d{background:#fff}.ropips i.n{background:var(--gold)}
+.robtn{display:grid;grid-template-columns:1fr 2fr 1fr;gap:6px;padding:10px 12px 14px}.robtn button{background:var(--k);color:#fff;min-height:64px;padding:4px;font-size:16px}
+.robtn .m,.sbctl .m{background:var(--gold);color:var(--k);font:italic 900 30px/1 var(--cond);text-transform:uppercase}
+.sb{background:var(--k);display:grid;grid-template:auto auto 1fr auto/1fr 1fr;grid-template-areas:"bar bar" "clk clk" "aka ao" "ctl ctl"}
+.sbbar{grid-area:bar}.sbclk{grid-area:clk;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px 8px}
+.sbclk b{font:700 min(26vw,17vh)/.86 var(--cond);font-variant-numeric:tabular-nums;min-width:2.05em;text-align:center}.sbclk b.at{color:var(--gold)}
+.sbclk button{width:48px;min-height:48px;padding:0;background:#2b2e38;color:#fff}
+.sbh{display:flex;flex-direction:column;gap:6px;padding:8px 8px 10px;min-height:0}.sbh.aka{grid-area:aka;background:#c8102e}.sbh.ao{grid-area:ao;background:#0b45b8}
+.sbn{font:700 22px/1.05 var(--cond);text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:none}
+.sbs{flex:1;display:flex;align-items:center;justify-content:center;font:700 min(40vw,24vh)/.8 var(--cond);min-height:84px;font-variant-numeric:tabular-nums}
+.sbh button{background:rgba(0,0,0,.32);color:#fff;min-height:44px;padding:4px;font-size:15px}
+.sbh .sen[aria-pressed=true],.sbp button.on{background:var(--gold);color:var(--k)}
+.sbp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.sbp button{font:700 17px/1 var(--cond)}
+.sbpt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.sbpt button{background:#fff;color:var(--k);min-height:62px;font-size:12px;line-height:1.1;font-weight:600}
+.sbpt b{display:block;font:italic 900 30px/1 var(--cond)}
+.sbctl{grid-area:ctl;display:grid;grid-template-columns:1fr 1.7fr 1fr 1fr;gap:5px;padding:8px}.sbctl button{background:#2b2e38;color:#fff;min-height:60px;padding:4px;font-size:14px}.sbctl button[aria-pressed=true]{background:#fff;color:var(--k)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:62;padding:16px 16px calc(16px + env(safe-area-inset-bottom));color:#fff;max-width:560px;margin:0 auto;box-shadow:0 -400px 0 400px rgba(0,0,0,.5)}
+.sheet h2{font-size:52px;line-height:.92;text-transform:uppercase;overflow-wrap:anywhere}.sheet .stack button{background:var(--k);color:#fff;text-align:center}.sheet .stack button.pri{background:var(--gold);color:var(--k)}
+@media (orientation:landscape) and (max-height:620px){.sb{grid-template:auto 1fr auto/1fr minmax(210px,.8fr) 1fr;grid-template-areas:"aka bar ao" "aka clk ao" "aka ctl ao"}.sbclk{flex-wrap:wrap;align-content:center;padding-bottom:0}.sbclk b{order:-1;flex-basis:100%;font-size:min(13vw,32vh)}.sbclk button{min-height:44px}.sbctl{grid-template-columns:1fr 1fr 1fr}.sbctl .m{grid-column:1/-1;order:-1}.sbbar{font-size:13px;flex-wrap:wrap}.sbctl button{min-height:50px}.sbs{font-size:min(20vw,32vh);min-height:60px}.sbpt button{min-height:50px}}
+.fld{display:block;font-weight:600;margin:10px 0 4px}
+input.nm{font:600 20px Barlow,Arial,sans-serif;text-align:left;letter-spacing:0;text-transform:none;padding:0 12px}
+.teams{list-style:none;padding:0;margin:0}.teams li{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);margin:0;min-height:50px;font-weight:600;overflow-wrap:anywhere}
+.brk{display:flex;gap:14px;overflow-x:auto;padding:4px 16px 14px;margin:0 -16px}
+.brk section{flex:0 0 212px;display:flex;flex-direction:column}.brk h3{margin:0 0 8px}.brk .col{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:10px}
+.mt{padding:0;background:var(--chip);min-height:0;overflow:hidden}.mt.nx{outline:3px solid var(--gold)}
+.mt>span{display:grid;grid-template-columns:6px 1fr auto;align-items:center;gap:8px;min-height:38px;font-size:15px;line-height:1.15;padding-right:10px;overflow-wrap:anywhere}
+.mt>span+span{border-top:1px solid var(--line)}.mt i{align-self:stretch;background:var(--red)}.mt span+span i{background:#2563e0}.mt .l{color:var(--mut);font-weight:500}.mt b{font:700 22px/1 var(--cond)}
+.mt:disabled{opacity:1;cursor:default}
+.live{color:#fff;background:var(--k);margin-bottom:14px}.live .board{margin:0}.live p{margin:0;padding:8px 12px;font-weight:600;font-size:15px}
+.vs{display:grid;grid-template-columns:1fr 1fr;color:#fff;margin-bottom:12px}.vs div{padding:12px;overflow-wrap:anywhere;font:700 24px/1.05 var(--cond)}.vs div:first-child{background:#c8102e}.vs div+div{background:#0b45b8;text-align:right}.vs b{display:block;font-size:68px;line-height:.95}
+@keyframes rv{from{opacity:0;transform:translateY(14px)}}
+.rev .mt{animation:rv .4s both}
+@media (prefers-reduced-motion:reduce){.rev .mt{animation:none}}
+/* TV zaslon: samo za gledanje, mjere prema veličini ekrana */
+.tv{position:fixed;top:0;left:0;right:0;bottom:0;z-index:70;color:#fff;overflow:hidden;font-family:Barlow,Arial,sans-serif}
+.tv:not([data-tone]){background:#14151a}
+.tvidle{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vh 5vw}
+.tvidle h1{font-size:12vh;margin:0}.tvidle p{font-size:max(17px,3.6vh);margin:1.5vh 0;max-width:34em;line-height:1.35}.tvidle .tc{font:700 min(26vh,22vw)/1 var(--cond);letter-spacing:.08em;color:#ffd21f}
+.tvidle button{width:auto;min-height:8vh;padding:1.5vh 4vw;font:italic 900 max(24px,5vh)/1 var(--cond);background:#ffd21f;color:#14151a;text-transform:uppercase}.tvidle button.x{background:#2b2e38;color:#fff;font:600 max(16px,2.6vh)/1.2 Barlow,Arial,sans-serif;text-transform:none;min-height:48px}
+.tvsb{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:33vh 67vh}
+.tvclk{grid-column:1/3;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tvclk small{font-size:3.4vh;font-weight:600;line-height:1.1}.tvclk b{font:700 min(29vh,30vw)/.84 var(--cond);font-variant-numeric:tabular-nums}.tvclk b.at{color:#ffd21f}.tvclk b.st{opacity:.72}
+.tvh{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:1.6vh 1.5vw 2.4vh;min-width:0;overflow:hidden}.tvh.aka{background:#c8102e}.tvh.ao{background:#0b45b8}
+.tvh .n{font:italic 900 min(8vh,6vw)/1 var(--cond);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase;padding:0 .1em}
+.tvh .s{font:700 min(43vh,34vw)/.8 var(--cond);font-variant-numeric:tabular-nums}
+.tvh .f{display:flex;align-items:center;justify-content:center;gap:1vw;height:7.5vh;font:700 min(5.4vh,3.6vw)/1 var(--cond)}.tvh .f span{height:7.5vh;min-width:5.4vw;padding:0 .8vw;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.28);color:rgba(255,255,255,.55)}.tvh .f span.on{background:#ffd21f;color:#14151a}
+.tvwin{position:absolute;left:0;right:0;top:0;height:33vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#ffd21f;color:#14151a;text-align:center;padding:0 3vw}.tvwin b{font:italic 900 min(17vh,10vw)/.95 var(--cond);text-transform:uppercase;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 .1em}.tvwin span{font-size:max(16px,3.8vh);font-weight:700}
+.tvro{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.tvro .a{font:italic 900 min(19vh,15vw)/.9 var(--cond);text-transform:uppercase}.tvro .b{font:700 min(62vh,42vw)/.82 var(--cond);font-variant-numeric:tabular-nums}.tvro .b.at{color:#ffd21f}.tvro .c{font-size:max(17px,4.4vh);font-weight:600;margin-top:2vh}
+.tvtu{display:flex;flex-direction:column}.tvtu header{padding:2.4vh 3vw;display:flex;justify-content:space-between;align-items:baseline;gap:3vw;font-size:3.4vh;font-weight:600}.tvtu header b{font:italic 900 7.4vh/1 var(--cond);text-transform:uppercase}
+.tvvs{display:grid;grid-template-columns:1fr 1fr;height:42vh}.tvvs div{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 2vw;min-width:0;font:italic 900 min(11vh,6.4vw)/.95 var(--cond);text-transform:uppercase;overflow-wrap:anywhere;background:#c8102e}.tvvs div+div{background:#0b45b8}.tvvs small{font:700 min(12vh,8vw)/1 var(--cond);color:#ffd21f}
+.tvls{list-style:none;margin:0;padding:2.4vh 3vw;font-size:3.6vh;font-weight:600;line-height:1.5;overflow:hidden;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4vw}.tvls li{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tvls em{font-style:normal;color:#ffd21f}
+.tvoff{position:absolute;right:1vw;bottom:1vh;font-size:max(13px,2vh);font-weight:600;background:#14151a;color:#fff;padding:.4em .8em}
+@supports not (color:light-dark(red,red)){:root{--bg:#fff;--ink:#14151a;--mut:#555a66;--line:#d3d7df;--chip:#e9ecf1;--page:#dfe3ea;--warn:#fff1b8}.aka-t,.err{color:var(--red)}.ao-t{color:var(--blue)}}
 </style>
 </head>
 <body>
@@ -169,7 +234,7 @@ button.pri.ao{background:var(--blue)}
 <script>
 {
 // Verzija igre: kod svake objave promijeni ovdje i u sw.js (const C)
-const VER='2.0',VERD='30. 12. 2026.';
+const VER='2.1',VERD='30. 12. 2026.';
 // ================= PODACI =================
 const ATT=[
 {n:'Kizami jodan → gyaku chudan',p:1,seq:['k','g'],sc:1,tell:'Privlači stražnju nogu i smanjuje distancu.',ob:'Izlaz ukoso → gyaku, ili presretanje gyaku chudan dok kreće.'},
@@ -891,6 +956,11 @@ ${sr?`<button class="big" data-go="resume" style="background:var(--warn)"><b>Nas
 <div class="tri"><button data-go="drillmenu"><svg aria-hidden="true" width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 13 C8 3 22 3 28 13 C22 23 8 23 2 13 Z"/><circle cx="15" cy="13" r="3" fill="currentColor"/></svg>Čitanje znaka</button>
 <button data-go="rxmenu"><svg aria-hidden="true" width="34" height="26" viewBox="0 0 34 26"><path fill="#c8102e" d="M0 2h16v22H0z"/><path fill="#2563e0" d="M18 2h16v22H18z"/></svg>Trening reakcije</button>
 <button data-go="dumenu"><svg aria-hidden="true" width="50" height="26" viewBox="0 0 50 26" fill="none" stroke="currentColor" stroke-width="3"><circle cx="8" cy="13" r="6.5"/><circle cx="25" cy="13" r="6.5"/><circle cx="42" cy="13" r="8" fill="#0a8f4b" stroke="none"/></svg>Dvoboj reakcije</button></div>
+<h3 style="margin:4px 0 0">Natjecanje</h3>
+<div class="tri"><button data-go="ro"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3"><circle cx="14" cy="16" r="10"/><path d="M14 16V10M10 2h8"/></svg>Sat za runde</button>
+<button data-go="sbset"><svg aria-hidden="true" width="46" height="28" viewBox="0 0 46 28"><path fill="#c8102e" d="M0 2h22v24H0z"/><path fill="#2563e0" d="M24 2h22v24H24z"/><path stroke="#fff" stroke-width="3.5" fill="none" d="M11 7v14M31 8.500h8v5.500h-8v6h9"/></svg>Semafor</button>
+<button data-go="tumenu"><svg aria-hidden="true" width="40" height="28" viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="3"><path d="M1 4h12v8H1M1 18h12v8M1 26h12M13 8h10v14H13M23 15h16"/></svg>${TU&&TU.role==='host'?'Turnir je otvoren':'Turnir'}</button></div>
+<button class="big" data-nx="tvset"><b>Veliki zaslon</b><span>Semafor, sat i ždrijeb na TV-u u dvorani.</span></button>
 <button class="big" data-go="cards"><b>Kartice poteza</b><span>Svaka kombinacija kao animacija.</span></button>
 ${installBox()}
 <div><details><summary>Postavke</summary>
@@ -946,10 +1016,14 @@ h=`<div class="top"><h2 style="margin:0">Spajanje</h2><button class="sec" data-g
 }
 else if(screen==='game'&&g){h=game()}
 else if(screen==='game'&&mode==='spect'){h=`<div class="top"><span class="mut">Online · soba ${roomCode} · gledatelj</span><button class="sec" data-go="quit">Izlaz</button></div><div class="warnbar">Gledaš borbu.</div><p class="wait">Čekam stanje borbe ${dots}</p>`}
-const ae=document.activeElement,fk=ae&&$.contains(ae)&&['atk','rx','du','set'].find(k=>ae.dataset[k]),fv=fk&&ae.dataset[fk];
+const nv=nxView();if(nv!==null)h=nv;
+const iv=[...$.querySelectorAll('input[id]')].map(x=>[x.id,x.value,x===document.activeElement&&x.selectionStart]),bx=$.querySelector('.brk'),bs=bx&&bx.scrollLeft;
+const ae=document.activeElement,fk=ae&&$.contains(ae)&&['atk','rx','du','set','nx'].find(k=>ae.dataset[k]),fv=fk&&ae.dataset[fk];
 $.className=['menu','game','drill'].includes(screen)?'flush':'';
 $.innerHTML=h;
 if(fk){const e=[...$.querySelectorAll(`[data-${fk}]`)].find(x=>x.dataset[fk]===fv);if(e)e.focus({preventScroll:true})}
+iv.forEach(([id,v,c])=>{const x=document.getElementById(id);if(!x)return;x.value=v;if(c!==false){x.focus({preventScroll:true});try{x.setSelectionRange(c,c)}catch(e){}}});
+if(bs){const x=$.querySelector('.brk');if(x)x.scrollLeft=bs}if(TU&&TU.rev&&screen==='tu'){$.querySelectorAll('.brk .mt').forEach((x,i)=>{x.style.animationDelay=Math.min(i*.18,3)+'s'});TU.rev=false}roTick();sbTick();tuTick();if(TV)tvTick();else tvPush();
 const vk=[screen,g&&g.round,g&&g.phase,gateOk,DR&&DR.i,!!(DR&&DR.ans)].join();if(vk!==VKEY){VKEY=vk;scrollTo(0,0)}
 if(screen==='rxrun'){const st=document.getElementById('rxstage');if(st)st.addEventListener('pointerdown',rxTouch);rxCount()}
 if(screen==='dusem'){const st=document.getElementById('sem');if(st)st.addEventListener('pointerdown',semTouch);semHead(LD||(DU&&DU.D));if(SM&&SM.st==='done'&&DU&&DU.D&&DU.D.ph==='res'){const x=DU.D.res[DU.D.res.length-1];if(x)semShowRes(x.aka,x.ao,x.w)}}
@@ -1429,6 +1503,341 @@ return`<div class="top"><span class="mut">Dvoboj reakcije · ${DUEQ[S.eq]}</span
 <p class="mut" style="margin:6px 0 0">Prosjek reakcije: AKA ${av('aka')} · AO ${av('ao')}</p></div>
 <div class="card rxmet">${rows}</div>
 ${on?DU.role==='host'?`<button class="pri" data-go="durev">Revanš</button>`:`<p class="mut">Za revanš domaćin pritisne Revanš.</p>`:`<div class="stack"><button class="big" data-go="durev"><b>Revanš</b></button></div>`}`}
+// ================= SAT ZA RUNDE =================
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}},lsSet=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const ROD={n:3,work:180,rest:60,prep:10,warn:10},ROL={n:[1,30],work:[10,900],rest:[0,600]};
+let ROS={...ROD,...lsGet('kumite-runde',{})},RO=null;
+const ROP=[['Kumite 3 min',3,180,60],['Kumite 2 min',3,120,60],['Do 14 god.',3,90,60],['Boks',12,180,60],['Intervali 20/10',8,20,10]];
+const gong=n=>{tvCue('g'+n);for(let i=0;i<n;i++){tone(660,1.5,'triangle',.4,i*.42);tone(1320,1,'sine',.2,i*.42);tone(1985,.6,'sine',.1,i*.42)}vib(n>1?[300,120,300,120,300]:400)};
+const horn=()=>{tvCue('h');[330,415].forEach(f=>tone(f,1.2,'sawtooth',.2));vib(800)},beep=()=>{tvCue('b');tone(1000,.35,'square',.16);vib(150)};
+function roView(){const S=ROS,tot=S.n*S.work+(S.n-1)*S.rest;
+const st=(l,k,d,t)=>`<div class="step"><span>${l}</span><div><button data-nx="roset:${k}:${-d}" aria-label="${l}: manje"${S[k]<=ROL[k][0]?' disabled':''}>−</button><b>${t}</b><button data-nx="roset:${k}:${d}" aria-label="${l}: više"${S[k]>=ROL[k][1]?' disabled':''}>+</button></div></div>`;
+const sg=(l,k,o)=>seg(l,o.map(([v,t])=>`<button class="sec" data-nx="roval:${k}:${v}" aria-pressed="${S[k]===v}">${t}</button>`).join(''));
+return`<div class="top"><h2 style="margin:0">Sat za runde</h2><button class="sec" data-go="menu">Natrag</button></div>
+<div class="seg" role="group" aria-label="Gotove postavke" style="margin-bottom:14px">${ROP.map(([t,n,w,r],i)=>`<button data-nx="ropre:${i}" aria-pressed="${S.n===n&&S.work===w&&S.rest===r}">${t}</button>`).join('')}</div>
+${st('Broj rundi','n',1,S.n)}${st('Trajanje runde','work',S.work<60?5:15,mmss(S.work))}${st('Pauza između rundi','rest',S.rest<30?5:15,S.rest?mmss(S.rest):'bez')}
+${sg('Priprema','prep',[[0,'Bez'],[10,'10 s'],[30,'30 s']])}${sg('Najava kraja runde','warn',[[0,'Bez'],[10,'10 s'],[15,'15 s']])}
+<p class="mut" style="margin:14px 0">Ukupno: <b>${mmss(tot)}</b>. Gong označava početak i kraj runde. Zaslon ostaje upaljen dok sat radi.</p>
+${SET.snd?'':'<div class="warnbar">Zvuk je isključen u postavkama, pa se gong neće čuti.</div>'}
+<button class="pri" data-nx="rostart">Pokreni</button>${tvBox()}`}
+function roStart(){RO={ph:ROS.prep?'prep':'work',r:1,S:{...ROS},run:true,left:0,wd:false,lt:0};RO.end=Date.now()+(ROS.prep||ROS.work)*1000;screen='rorun';render();getWake();fsOn();if(!ROS.prep)gong(1)}
+function roNext(from){const S=RO.S;RO.wd=false;RO.lt=0;
+if(RO.ph==='prep'||RO.ph==='rest'){if(RO.ph==='rest')RO.r++;RO.ph='work';RO.end=from+S.work*1000;gong(1)}
+else if(RO.r>=S.n){RO.ph='done';RO.run=false;RO.left=0;gong(3)}
+else if(S.rest){RO.ph='rest';RO.end=from+S.rest*1000;gong(2)}
+else{RO.r++;RO.end=from+S.work*1000;gong(2)}}
+const ROT={prep:['Priprema','gray'],work:['Runda','red'],rest:['Pauza','blue'],done:['Gotovo!','split']};
+function roRunView(){const S=RO.S,[t,tone]=ROT[RO.ph];
+return`<div class="fullb" data-tone="${tone}"><div class="robar"><span>${S.n} × ${mmss(S.work)}${S.rest?' · pauza '+mmss(S.rest):''}</span><button data-nx="roexit">Izlaz</button></div>
+<div class="romid"><div class="roph">${t}${RO.ph==='work'?' '+RO.r:''}</div><div class="rotime" id="rot" role="timer">0:00</div><div class="ropips" role="img" aria-label="Runda ${RO.r} od ${S.n}">${Array.from({length:S.n},(_,i)=>`<i class="${RO.ph==='done'||i+1<RO.r||(i+1===RO.r&&RO.ph==='rest')?'d':i+1===RO.r&&RO.ph==='work'?'n':''}"></i>`).join('')}</div><p style="margin:12px 0 0;font-weight:600">${RO.ph==='rest'?'Slijedi runda '+(RO.r+1)+' od '+S.n:RO.ph==='done'?S.n+' rundi odrađeno':'Runda '+RO.r+' od '+S.n}</p></div>
+<div class="robtn">${RO.ph==='done'?'<button data-nx="roexit">Postavke</button><button class="m" data-nx="rostart">Ponovno</button><button data-go="menu">Izbornik</button>':`<button data-nx="roreset">Ispočetka</button><button class="m" data-nx="ropause">${RO.run?'Pauziraj':'Nastavi'}</button><button data-nx="roskip">Preskoči</button>`}</div></div>`}
+function roTick(){if(!RO||screen!=='rorun')return;const now=Date.now();
+if(RO.run){let ch=false;while(RO.run&&now>=RO.end){roNext(RO.end);ch=true}if(RO.run)RO.left=RO.end-now;if(ch)render()}
+const s=Math.ceil(RO.left/1000),e=document.getElementById('rot');if(!e)return;const w=RO.ph==='work'&&RO.S.warn&&RO.S.warn<RO.S.work&&s<=RO.S.warn;
+const x=mmss(s);if(e.textContent!==x)e.textContent=x;e.classList.toggle('w',!!w);
+if(RO.run&&w&&!RO.wd){RO.wd=true;beep()}if(RO.run&&RO.ph!=='work'&&s<=3&&s>0&&RO.lt!==s){RO.lt=s;tone(880,.1,'square',.1)}}
+
+// ================= NATJECATELJSKI SEMAFOR (pojednostavljeno prema WKF-u 2026) =================
+let SBS={dur:180,na:'',nb:'',...lsGet('kumite-sbs',{})},SB=null;
+const SBP=['C1','C2','C3','HC','H'],SBPN=['Chui 1','Chui 2','Chui 3','Hansoku chui','Hansoku'],ATO=15000;
+const sbLeft=()=>SB.run?Math.max(0,SB.end-Date.now()):SB.left;
+const sbLead=()=>Math.abs(SB.s.aka-SB.s.ao);
+function sbNew(dur,na,nb,m){SB={dur,left:dur*1000,run:false,end:0,s:{aka:0,ao:0},c:{aka:[0,0,0],ao:[0,0,0]},sen:null,lock:false,p:{aka:0,ao:0},n:{aka:na||'',ao:nb||''},ov:null,ask:null,fix:false,ato:false,h:[],m:m||null};screen='sb';sbSave();render();getWake();fsOn();tuLive()}
+function sbSave(){if(SB)lsSet('kumite-sb',{...SB,left:sbLeft(),run:false,ask:null,h:SB.h.slice(-30),t:Date.now()})}
+function sbSnap(){const{s,c,sen,lock,p,ov}=SB;SB.h.push(JSON.stringify({s,c,sen,lock,p,ov}));if(SB.h.length>60)SB.h.shift()}
+function sbStop(){if(SB.run){SB.left=sbLeft();SB.run=false}}
+function sbEnd(w,why,sc){sbStop();if(sc){SB.s[w]=8;SB.s[other(w)]=0}SB.ov={w,why};SB.ask=null}
+// redoslijed odluke: bodovi, senshu, broj ippona, broj waza-arija, hantei (suci)
+function sbDecide(){const a=SB.s.aka,o=SB.s.ao,c=SB.c;
+if(a!==o)return[a>o?'aka':'ao',sbLead()>=8?'prednost od 8 bodova':'više bodova'];if(SB.sen)return[SB.sen,'senshu'];
+for(const[i,t]of[[2,'više ippona'],[1,'više waza-arija']])if(c.aka[i]!==c.ao[i])return[c.aka[i]>c.ao[i]?'aka':'ao',t];return null}
+function sbFinish(){sbStop();const r=sbDecide();if(r)sbEnd(...r);else SB.ask='hantei'}
+function sbAct(k,a,b){if(!SB)return;
+if(k==='go'){if(SB.ov)return;if(SB.run)sbStop();else{if(SB.left<=0)return sbDone();SB.end=Date.now()+SB.left;SB.run=true}}
+else if(k==='undo'){if(SB.ov||SB.h.length){if(SB.h.length)Object.assign(SB,JSON.parse(SB.h.pop()));SB.ask=null}}
+else if(k==='fix')SB.fix=!SB.fix;
+else if(k==='adj'){if(SB.run||SB.ov)return;SB.left=Math.min(SB.dur*1000,Math.max(0,Math.ceil(SB.left/1000)*1000+a*1000));if(SB.left>ATO)SB.ato=false}
+else if(k==='ask')SB.ask=a||null;
+else if(k==='end'){sbSnap();sbFinish()}
+else if(SB.ov)return;
+else if(k==='pt'){const v=+b,c=SB.c[a];if(SB.fix){SB.fix=false;if(!c[v-1])return sbDone();sbSnap();c[v-1]--;SB.s[a]-=v;if(SB.sen===a&&!SB.s[a])SB.sen=null}
+ else{sbSnap();if(!SB.sen&&!SB.lock&&!SB.s.aka&&!SB.s.ao&&!SB.h.some(x=>{const y=JSON.parse(x);return y.s.aka||y.s.ao}))SB.sen=a;c[v-1]++;SB.s[a]+=v;tone(740+v*90,.12,'triangle',.12);if(sbLead()>=8){const r=sbDecide();sbEnd(...r);horn()}}}
+else if(k==='sen'){sbSnap();if(SB.sen===a){SB.sen=null;if(sbLeft()<ATO)SB.lock=true}else if(!SB.lock)SB.sen=a}
+else if(k==='pen'){sbSnap();const l=+b;SB.p[a]=SB.p[a]===l?l-1:l;if(SB.p[a]===5)sbEnd(other(a),'hansoku',true)}
+else if(k==='avoid'){sbSnap();SB.p[a]=SB.p[a]>=4?5:4;if(SB.sen===a){SB.sen=null;SB.lock=true}if(SB.p[a]===5)sbEnd(other(a),'hansoku',true)}
+else if(k==='kiken'){sbSnap();sbEnd(other(a),'kiken (odustajanje)',true)}
+else if(k==='hantei'){sbSnap();sbEnd(a,'hantei (odluka sudaca)')}
+sbDone()}
+function sbDone(){sbSave();if(screen==='sb')render();tuLive()}
+const sbName=s=>SB.n[s]||NAME[s];
+function sbView(){const at=sbLeft()<ATO&&SB.dur*1000>ATO,sg=SB.fix?'−':'+';
+const half=s=>`<section class="sbh ${s}" aria-label="${NAME[s]}"><div class="sbn">${esc(sbName(s))}</div><div class="sbs" aria-label="${NAME[s]} bodovi">${SB.s[s]}</div>
+<button class="sen" data-nx="sb:sen:${s}" aria-pressed="${SB.sen===s}"${SB.lock&&SB.sen!==s?' disabled':''}>Senshu</button>
+<div class="sbp" role="group" aria-label="Opomene">${SBP.map((t,i)=>`<button data-nx="sb:pen:${s}:${i+1}" class="${SB.p[s]>i?'on':''}" aria-label="${SBPN[i]}" aria-pressed="${SB.p[s]>i}">${t}</button>`).join('')}</div>
+${at&&!SB.ov?`<button data-nx="sb:avoid:${s}">Izbjegavanje borbe</button>`:''}
+<div class="sbpt">${[[1,'yuko'],[2,'waza-ari'],[3,'ippon']].map(([v,t])=>`<button data-nx="sb:pt:${s}:${v}"${SB.fix&&!SB.c[s][v-1]?' disabled':''}><b>${sg}${v}</b>${t}</button>`).join('')}</div></section>`;
+let sh='';if(SB.ov)sh=`<div class="sheet" data-tone="${toneOf(SB.ov.w)}" role="dialog" aria-label="Kraj borbe"><h2>${esc(sbName(SB.ov.w))}</h2><p style="font-weight:600">Pobjeda ${NAME[SB.ov.w]} · ${SB.s.aka} : ${SB.s.ao} · ${SB.ov.why}</p><div class="stack"><button class="pri" data-nx="sbok">${SB.m?'Upiši u turnir':'Nova borba'}</button><button data-nx="sb:undo">Vrati i ispravi</button></div></div>`;
+else if(SB.ask==='hantei')sh=`<div class="sheet" data-tone="gray" role="dialog" aria-label="Hantei"><h2>Hantei</h2><p>Sve je izjednačeno i nema senshua. Odlučuju suci.</p><div class="stack"><button style="background:#c8102e" data-nx="sb:hantei:aka">${esc(sbName('aka'))}</button><button style="background:#0b45b8" data-nx="sb:hantei:ao">${esc(sbName('ao'))}</button><button data-nx="sb:ask">Natrag</button></div></div>`;
+else if(SB.ask==='end')sh=`<div class="sheet" data-tone="gray" role="dialog" aria-label="Završi borbu"><h2>Završi borbu</h2><div class="stack"><button class="pri" data-nx="sb:end">Po rezultatu ${SB.s.aka} : ${SB.s.ao}</button><button data-nx="sb:kiken:aka">Odustaje AKA</button><button data-nx="sb:kiken:ao">Odustaje AO</button><button data-nx="sb:ask">Natrag</button></div></div>`;
+return`<div class="fullb sb"><div class="sbbar"><span>${SB.m?esc(SB.m.t):'Semafor'}</span><button data-nx="sbexit">Izlaz</button></div>
+<div class="sbclk"><button data-nx="sb:adj:-1" aria-label="Sekunda manje"${SB.run||SB.ov?' disabled':''}>−1</button><b id="sbt" role="timer" class="${at?'at':''}"></b><button data-nx="sb:adj:1" aria-label="Sekunda više"${SB.run||SB.ov?' disabled':''}>+1</button></div>
+${half('aka')}${half('ao')}
+<div class="sbctl"><button data-nx="sb:undo"${SB.h.length?'':' disabled'}>Vrati</button><button class="m" data-nx="sb:go">${SB.run?'Yame':'Hajime'}</button><button data-nx="sb:fix" aria-pressed="${SB.fix}">Oduzmi bod</button><button data-nx="sb:ask:end">Kraj</button></div></div>${sh}`}
+function sbTick(){if(!SB)return;const l=sbLeft();
+if(SB.run&&l<ATO&&!SB.ato&&SB.dur*1000>ATO){SB.ato=true;beep();if(screen==='sb')render()}
+if(SB.run&&l<=0){horn();sbSnap();sbFinish();sbDone()}
+if(screen!=='sb')return;const e=document.getElementById('sbt');if(e){const x=l<ATO&&l>0?(Math.ceil(l/100)/10).toFixed(1).replace('.',','):mmss(Math.ceil(l/1000));if(e.textContent!==x)e.textContent=x}}
+const DURS=[[60,'1:00'],[90,'1:30'],[120,'2:00'],[180,'3:00']];
+function sbSetView(){const old=lsGet('kumite-sb',null),r=old&&!old.m&&Date.now()-old.t<7200000&&!old.ov&&(old.s.aka||old.s.ao||old.left<old.dur*1000);
+return`<div class="top"><h2 style="margin:0">Semafor</h2><button class="sec" data-go="menu">Natrag</button></div><p class="mut">Semafor za pravu borbu: vrijeme, bodovi, senshu i opomene. Za širi prikaz okreni mobitel ili ga otvori na računalu.</p>
+${r?`<button class="big" data-nx="sbresume" style="background:var(--warn);margin-bottom:10px"><b>Nastavi borbu ${old.s.aka} : ${old.s.ao}</b><span>Preostalo ${mmss(Math.ceil(old.left/1000))}</span></button>`:''}
+${seg('Trajanje borbe',DURS.map(([v,t])=>`<button class="sec" data-nx="sbdur:${v}" aria-pressed="${SBS.dur===v}">${t}</button>`).join(''))}
+<p class="mut" style="font-size:15px">WKF 2026: seniori i U21 3:00, kadeti i juniori 2:00, mlađi od 14 godina 1:30.</p>
+<label class="fld" for="sbna">AKA (crveni), po želji</label><input class="nm" id="sbna" maxlength="28" autocomplete="off" value="${esc(SBS.na)}"><label class="fld" for="sbnb">AO (plavi), po želji</label><input class="nm" id="sbnb" maxlength="28" autocomplete="off" value="${esc(SBS.nb)}">
+<button class="pri" style="margin-top:14px" data-nx="sbstart">Otvori semafor</button>${tvBox()}
+<details style="margin-top:16px"><summary>Kako semafor računa</summary><ul><li>Prvi bod sam donosi senshu. Ako su oba borca zabila istodobno, ugasi ga dodirom.</li><li>Na 15 sekundi do kraja čuje se signal. Tada se pojavi gumb Izbjegavanje borbe: daje hansoku chui i oduzima senshu.</li><li>Prednost od 8 bodova i hansoku završavaju borbu.</li><li>Kod istog broja bodova odlučuju redom: senshu, broj ippona, broj waza-arija, pa hantei.</li></ul></details>`}
+
+// ================= TURNIR =================
+// Organizator drži cijelo stanje. Ždrijeb je popis mjesta (slots), a pobjednici se računaju iz rezultata susreta.
+const UTOP='kumite-turnir-v1/',TMAX=64;
+let TU=null,TUM=null,TUN={name:'',per:3,dur:120,br:true},tuAsk='';
+const tid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
+const nmc=s=>String(s??'').replace(/[\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,28);
+const rnd=n=>{const L=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=L);return a[0]%n};
+function tuDraw(ids){const a=[...ids];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}
+let size=2;while(size<a.length)size*=2;const m=size/2,bits=Math.log2(m),bye=size-a.length;
+// slobodni prolazi ravnomjerno po ždrijebu
+const ord=Array.from({length:m},(_,i)=>{let r=0;for(let b=0;b<bits;b++)if(i>>b&1)r|=1<<(bits-1-b);return r}),B=new Set(ord.slice(0,bye)),o=[];
+for(let i=0;i<m;i++){o.push(a.pop());o.push(B.has(i)?null:a.pop())}return o}
+const tuR=D=>Math.log2(D.slots.length);
+const tuT=(D,id)=>D.teams.find(t=>t.id===id);
+function tuPair(D,k){if(k==='b'){const R=tuR(D);return R<2?[null,null]:[0,1].map(i=>tuLose(D,(R-2)+'-'+i))}
+const[r,i]=k.split('-').map(Number);return r===0?[D.slots[2*i],D.slots[2*i+1]]:[tuWin(D,(r-1)+'-'+2*i),tuWin(D,(r-1)+'-'+(2*i+1))]}
+const tuBye=(D,k)=>k[0]==='0'&&k[1]==='-'&&D.slots[2*k.split('-')[1]+1]===null;
+function tuWin(D,k){const p=tuPair(D,k);if(tuBye(D,k))return p[0];const m=D.m[k];return m&&m.w?p[m.w==='aka'?0:1]:null}
+function tuLose(D,k){const p=tuPair(D,k);if(tuBye(D,k))return null;const m=D.m[k];return m&&m.w?p[m.w==='aka'?1:0]:null}
+const tuFin=D=>(tuR(D)-1)+'-0';
+// brončani susret postoji samo kad oba polufinala imaju poraženoga
+const tuHasB=D=>D.br&&tuR(D)>=2&&![0,1].some(i=>tuBye(D,(tuR(D)-2)+'-'+i));
+function tuKeys(D){const R=tuR(D),o=[];for(let r=0;r<R;r++){if(r===R-1&&tuHasB(D))o.push('b');for(let i=0;i<D.slots.length>>(r+1);i++)o.push(r+'-'+i)}return o}
+const tuReady=(D,k)=>{const p=tuPair(D,k);return p[0]&&p[1]&&!(D.m[k]&&D.m[k].w)};
+const tuOver=D=>D.ph==='run'&&!!tuWin(D,tuFin(D))&&(!tuHasB(D)||!!tuWin(D,'b'));
+const tuRN=(D,r)=>({1:'Finale',2:'Polufinale',3:'Četvrtfinale',4:'Osmina finala'})[tuR(D)-r]||(r+1)+'. kolo';
+const tuKN=(D,k)=>k==='b'?'Za 3. mjesto':k===tuFin(D)?'Finale':tuRN(D,+k.split('-')[0])+' '+(+k.split('-')[1]+1);
+const tuCnt=(m,s)=>m?m.res.filter(x=>x.w===s).length:0;
+const tuStarted=(D,k)=>!!(D.m[k]&&(D.m[k].res.length||D.m[k].w));
+// smije li se rezultat poništiti: sljedeći susret još nije počeo
+function tuCanUndo(D,k){if(k==='b'||k===tuFin(D))return true;const[r,i]=k.split('-').map(Number);if(tuStarted(D,(r+1)+'-'+(i>>1)))return false;return!(r===tuR(D)-2&&tuHasB(D)&&tuStarted(D,'b'))}
+// stanje s mreže nije pouzdano: propusti samo očekivane oblike
+function tuClean(d){try{const S=v=>/^[a-z0-9]{8}$/.test(v)?v:null,N=(v,a,b)=>Math.min(b,Math.max(a,Math.round(+v)||0)),W=v=>v==='aka'||v==='ao'?v:null;
+const D={name:nmc(d.name),per:[1,3,5].includes(d.per)?d.per:1,dur:N(d.dur,30,600),br:!!d.br,ph:d.ph==='run'?'run':'reg',rev:N(d.rev,0,1e9),teams:(d.teams||[]).slice(0,TMAX).map(t=>({id:S(t.id),n:nmc(t.n)})).filter(t=>t.id),slots:null,m:{},live:null};
+if(D.ph==='run'){D.slots=d.slots.slice(0,TMAX).map(S);if(!(D.slots.length>=2&&Number.isInteger(Math.log2(D.slots.length))))return null;
+ for(const k of Object.keys(d.m||{}).slice(0,99))if(/^(b|\d-\d{1,2})$/.test(k)){const m=d.m[k];D.m[k]={w:W(m.w),wo:!!m.wo,res:(m.res||[]).slice(0,5).map(x=>({a:N(x.a,0,99),o:N(x.o,0,99),w:W(x.w),y:nmc(x.y)}))}}
+ const l=d.live;if(l&&/^(b|\d-\d{1,2})$/.test(l.k))D.live={k:l.k,b:N(l.b,1,5),a:N(l.a,0,99),o:N(l.o,0,99),sen:W(l.sen),left:N(l.left,0,6e5),run:!!l.run}}
+return D}catch(e){return null}}
+function tuPub(t,o,ret){if(!TU)return false;const m=o===''?'':JSON.stringify({...o,i:tid()});let ok=false;TU.cl.forEach(c=>{if(c.connected){try{c.publish(UTOP+TU.code+'/'+t,m,{qos:1,retain:!!ret});ok=true}catch(e){}}});return ok}
+function tuSave(){if(!TU)return;if(TU.role==='host')lsSet('kumite-turnir',{code:TU.code,D:TU.D,keys:TU.keys,gone:TU.gone.slice(-200),t:Date.now()});else lsSet('kumite-turnir-g',{code:TU.code,mine:TU.mine,pend:TU.pend,name:TU.D?TU.D.name:'',t:Date.now()})}
+function tuSync(){if(!TU||TU.role!=='host')return;TU.D.rev++;tuSave();tuPub('v',{t:'v',D:TU.D},true)}
+const tuShow=()=>{if(/^tu/.test(screen)&&screen!=='tumenu')render()};
+function tuLive(){if(!TU||TU.role!=='host'||!TU.D||!SB||!SB.m||SB.m.code!==TU.code)return;TU.D.live={k:SB.m.k,b:SB.m.b,a:SB.s.aka,o:SB.s.ao,sen:SB.sen,left:Math.round(sbLeft()),run:SB.run};tuSync()}
+async function tuOpen(role,x){tuClose();msg='';
+TU={role,code:x.code,D:x.D||null,keys:x.keys||{},gone:x.gone||[],mine:x.mine||[],pend:x.pend||[],cl:[],seen:new Set(),note:'',at:Date.now(),t0:Date.now(),off:false,rev:false};
+screen='tu';tuSave();render();const me=TU;
+try{await loadMqtt()}catch(e){me.off=true;if(TU===me)tuShow();return}
+if(TU!==me)return;const subs=role==='host'?['g']:['v','h'];
+me.cl=BROKERS.map(u=>{const c=mqtt.connect(u,{clientId:'ku'+tid(),clean:true,reconnectPeriod:2500,connectTimeout:9000,keepalive:30});
+c.on('connect',()=>{subs.forEach(s=>c.subscribe(UTOP+me.code+'/'+s,{qos:1}));if(TU===me){if(role==='host')tuPub('v',{t:'v',D:me.D},true);else tuResend();tuShow()}});
+c.on('close',()=>{if(TU===me)tuShow()});c.on('error',()=>{});
+c.on('message',(tp,buf)=>{if(TU!==me)return;const raw=buf.toString();if(!raw){if(role==='guest'&&tp.endsWith('/v')&&me.D){me.closed=true;tuShow()}return}if(raw.length>60000)return;let d;try{d=JSON.parse(raw)}catch(e){return}if(!d||typeof d.i!=='string'||me.seen.has(d.i))return;me.seen.add(d.i);if(me.seen.size>400)me.seen=new Set([...me.seen].slice(-150));tuMsg(d)});return c});
+me.hb=setInterval(()=>{if(TU===me&&role==='guest'){tuResend();if(!me.D)tuShow()}},4000)}
+function tuClose(){if(!TU)return;clearInterval(TU.hb);const cs=TU.cl;TU=null;setTimeout(()=>cs.forEach(c=>{try{c.end(true)}catch(e){}}),400);try{history.replaceState(null,'',location.pathname)}catch(e){}}
+function tuResend(){TU.pend.forEach(p=>tuPub('g',{t:'reg',id:p.id,k:p.k,n:p.n}))}
+function tuAdd(id,k,n){const D=TU.D;if(D.teams.some(t=>t.id===id))return'ok';if(TU.gone.includes(id))return'Organizator je uklonio ovu prijavu.';if(D.ph!=='reg')return'Prijave su zatvorene.';if(!n)return'Upiši naziv ekipe.';if(D.teams.length>=TMAX)return'Turnir je popunjen ('+TMAX+' ekipe).';
+if(D.teams.some(t=>t.n.toLocaleLowerCase('hr')===n.toLocaleLowerCase('hr')))return'Ekipa s tim nazivom već je prijavljena.';D.teams.push({id,n});TU.keys[id]=k;tuSync();return'ok'}
+function tuDel(id){const D=TU.D;if(D.ph!=='reg')return;D.teams=D.teams.filter(t=>t.id!==id);TU.gone.push(id);delete TU.keys[id];tuSync()}
+function tuMsg(d){
+if(TU.role==='host'){if(typeof d.id!=='string'||!/^[a-z0-9]{8}$/.test(d.id)||typeof d.k!=='string'||d.k.length>16)return;
+ if(d.t==='reg'){const had=TU.D.teams.length,r=tuAdd(d.id,d.k,nmc(d.n));if(r!=='ok')tuPub('h',{t:'no',id:d.id,y:r});else if(TU.D.teams.length>had){sfx('ok');tuShow()}else tuPub('v',{t:'v',D:TU.D},true)}
+ else if(d.t==='unreg'&&TU.keys[d.id]===d.k){tuDel(d.id);tuShow()}return}
+if(d.t==='v'){const D=tuClean(d.D||{});if(!D||(TU.D&&D.rev<TU.D.rev))return;const was=TU.D&&TU.D.ph;TU.D=D;TU.at=Date.now();TU.closed=false;if(was==='reg'&&D.ph==='run')TU.rev=true;
+ const ok=TU.pend.filter(p=>D.teams.some(t=>t.id===p.id));if(ok.length){TU.mine.push(...ok);TU.pend=TU.pend.filter(p=>!ok.includes(p));TU.note='';sfx('ok')}
+ tuSave();tuShow()}
+if(d.t==='no'){const p=TU.pend.find(x=>x.id===d.id);if(p){TU.pend=TU.pend.filter(x=>x!==p);TU.note=p.n+': '+nmcL(d.y);tuSave();tuShow()}}}
+const nmcL=s=>String(s??'').slice(0,120);
+function tuResult(k,b,r){const D=TU.D,m=D.m[k]=D.m[k]||{res:[],w:null};if(m.w||m.res.length!==b-1)return;m.res.push(r);for(const s of['aka','ao'])if(tuCnt(m,s)>D.per/2)m.w=s;D.live=null;tuSync()}
+const tuCode=()=>location.origin+location.pathname+'?turnir='+TU.code;
+const tuOn=()=>TU.cl.some(c=>c.connected);
+function tuMenuView(){const h=lsGet('kumite-turnir',null),q=lsGet('kumite-turnir-g',null);
+return`<div class="top"><h2 style="margin:0">Turnir</h2><button class="sec" data-go="menu">Natrag</button></div>${msg?`<p class="err" role="alert">${esc(msg)}</p>`:''}
+<div class="stack">${h&&h.D?`<button class="big" data-nx="turesume" style="background:var(--warn)"><b>Nastavi: ${esc(h.D.name)}</b><span>Ti si organizator · kod ${esc(h.code)} · ekipa: ${h.D.teams.length}</span></button>`:''}
+${q&&(!h||q.code!==h.code)?`<button class="big" data-nx="turejoin"><b>Vrati se: ${esc(q.name||q.code)}</b><span>Turnir na koji si se prijavio · kod ${esc(q.code)}</span></button>`:''}
+<button class="big" data-nx="tunew"><b>Organiziraj turnir</b><span>Dobiješ kod za prijave, pokreneš ždrijeb i vodiš semafor.</span></button></div>
+<div class="card" style="margin-top:16px"><label for="tucode"><b>Prijavi ekipu ili prati turnir</b></label><p class="mut" style="margin:4px 0 10px">Upiši kod koji ti je dao organizator.</p><input id="tucode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD"><button class="pri" style="margin-top:10px" data-nx="tujoin">Uđi</button></div>`}
+function tuNewView(){const S=TUN,sg=(l,k,o)=>seg(l,o.map(([v,t])=>`<button class="sec" data-nx="tuval:${k}:${v}" aria-pressed="${S[k]===v}">${t}</button>`).join(''));
+return`<div class="top"><h2 style="margin:0">Novi turnir</h2><button class="sec" data-go="tumenu">Natrag</button></div>${msg?`<p class="err" role="alert">${esc(msg)}</p>`:''}
+<label class="fld" for="tuname">Naziv turnira</label><input class="nm" id="tuname" maxlength="28" autocomplete="off" placeholder="npr. Klupski kup" value="${esc(S.name)}"><div style="height:10px"></div>
+${sg('Borbi po susretu','per',[[1,'1'],[3,'3'],[5,'5']])}<p class="mut" style="font-size:15px">1 je pojedinačno natjecanje. Kod 3 ili 5 borbi dalje ide ekipa s više pobjeda.</p>
+${sg('Trajanje borbe','dur',DURS)}${sg('Borba za 3. mjesto','br',[[true,'Da'],[false,'Ne']])}
+<p class="mut">Sustav je na ispadanje, najviše ${TMAX} ekipe. Ako broj ekipa nije 4, 8, 16…, neke ekipe ždrijebom prolaze prvo kolo bez borbe.</p>
+${lsGet('kumite-turnir',null)?'<div class="warnbar">Već imaš turnir na ovom uređaju. Novi će ga zamijeniti.</div>':''}
+<button class="pri" data-nx="tucreate">Otvori prijave</button>`}
+function tuMt(D,k,host){const p=tuPair(D,k),m=D.m[k],w=m&&m.w,bye=tuBye(D,k),nx=D.live?D.live.k===k:TU.next===k;
+const row=(i,s)=>{const t=p[i]&&tuT(D,p[i]),v=!m?'':D.per===1?(m.res[0]?m.res[0][s==='aka'?'a':'o']:''):tuCnt(m,s);return`<span class="${w&&w!==s?'l':''}"><i></i><em style="font-style:normal">${t?esc(t.n):bye?'slobodan prolaz':'…'}</em><b>${m&&m.wo?(w===s?'✓':''):v}</b></span>`};
+return`<button class="mt${nx?' nx':''}" data-nx="tum:${k}"${bye||!p[0]||!p[1]?' disabled':''}>${row(0,'aka')}${row(1,'ao')}</button>`}
+function tuBrk(D){const R=tuR(D);TU.next=tuKeys(D).find(k=>tuReady(D,k));let h=`<div class="brk${TU.rev?' rev':''}" tabindex="0" aria-label="Ždrijeb">`;
+for(let r=0;r<R;r++){h+=`<section><h3>${tuRN(D,r)}</h3><div class="col">`;for(let i=0;i<D.slots.length>>(r+1);i++)h+=tuMt(D,r+'-'+i);h+='</div></section>'}
+if(tuHasB(D))h+=`<section><h3>Za 3. mjesto</h3><div class="col">${tuMt(D,'b')}</div></section>`;return h+'</div>'}
+function tuLiveBox(D){const l=D.live;if(!l||TU.role==='host')return'';const p=tuPair(D,l.k).map(id=>tuT(D,id));if(!p[0]||!p[1])return'';
+return`<div class="live"><p>Uživo · ${tuKN(D,l.k)}${D.per>1?' · borba '+l.b:''} · <span id="tulc"></span></p><div class="board"><div class="aka"><span>${esc(p[0].n)}</span><b>${l.a}</b>${l.sen==='aka'?'<span class="chips"><em>senshu</em></span>':''}</div><div class="mid">:</div><div class="ao"><span>${esc(p[1].n)}</span><b>${l.o}</b>${l.sen==='ao'?'<span class="chips"><em>senshu</em></span>':''}</div></div></div>`}
+function tuPod(D){const f=tuFin(D),n=id=>id&&tuT(D,id)?esc(tuT(D,id).n):'',R=tuR(D);let th=[];if(tuHasB(D))th=[tuWin(D,'b')];else if(R>=2)th=[0,1].map(i=>tuLose(D,(R-2)+'-'+i)).filter(Boolean);
+return`<div class="stage" data-tone="red" style="margin-bottom:14px"><div class="sh" style="padding-bottom:16px"><p>Pobjednik turnira</p><h1 class="huge" style="font-size:clamp(44px,14vw,70px);overflow-wrap:anywhere">${n(tuWin(D,f))}</h1><p style="margin-top:10px">2. mjesto: ${n(tuLose(D,f))}</p>${th.length?`<p>3. mjesto: ${th.map(n).join(', ')}</p>`:''}</div></div>`}
+function tuView(){const D=TU.D,host=TU.role==='host';
+let h=`<div class="top"><h2 style="margin:0;overflow-wrap:anywhere">${D?esc(D.name):'Turnir '+TU.code}</h2><button class="sec" data-nx="tuexit">${host?'Izbornik':'Izlaz'}</button></div>`;
+const net=tuOn()?'':TU.off||Date.now()-TU.t0>12000?`<div class="warnbar">${host?'Nema veze, pa online prijave ne stižu. Ekipe možeš dodati i ručno, a turnir voditi i bez interneta.':'Nema veze s internetom. Pokušavam se spojiti.'}</div>`:`<p class="mut">Spajam se ${dots}</p>`;h+=net;
+if(!D)return h+`<p class="wait">Tražim turnir ${TU.code} ${dots}</p>${tuOn()&&Date.now()-TU.t0>10000?'<div class="warnbar">Turnir s tim kodom ne odgovara. Provjeri kod i zamoli organizatora da otvori turnir.</div>':''}`;
+if(TU.closed)h+='<div class="warnbar">Organizator je obrisao ovaj turnir.</div>';
+const info=`${D.per===1?'Pojedinačno':D.per+' borbe po susretu'.replace('borbe',D.per===5?'borbi':'borbe')} · borba ${mmss(D.dur)}`;
+if(D.ph==='reg'){const mine=new Set(TU.mine.map(x=>x.id));
+ if(host)h+=`<p style="margin:0">Kod za prijavu:</p><div class="code">${TU.code}</div><div class="row" style="margin-bottom:14px"><button class="sec" data-nx="tushare">Pošalji poveznicu</button><button class="sec" data-nx="tucopy">Kopiraj</button></div>${TU.note?`<p class="mut" role="status">${esc(TU.note)}</p>`:''}`;
+ h+=`<p class="mut">${info}</p>`;
+ h+=`<label class="fld" for="tuteam">${host?'Dodaj ekipu ručno':'Prijavi ekipu'}</label><input class="nm" id="tuteam" maxlength="28" autocomplete="off" placeholder="Naziv ekipe"><button class="${host?'sec':'pri'}" style="margin:8px 0 6px" data-nx="tureg">${host?'Dodaj':'Prijavi'}</button><p class="mut" style="font-size:15px">Naziv vidi svatko tko ima kod. Za djecu upiši naziv ekipe ili nadimak, ne ime i prezime.</p>`;
+ if(!host)h+=(TU.note?`<p class="err" role="alert">${esc(TU.note)}</p>`:'')+TU.pend.map(p=>`<div class="warnbar">${esc(p.n)}: čekam potvrdu. Organizator treba imati turnir otvoren. Ostani na ovom zaslonu.</div>`).join('');
+ h+=`<h3 style="margin-top:16px">Prijavljene ekipe: ${D.teams.length}</h3><ul class="teams">${D.teams.map(t=>`<li><span>${esc(t.n)}${mine.has(t.id)?' <span class="mut">(tvoja)</span>':''}</span>${host||mine.has(t.id)?`<button class="lnk" data-nx="tudel:${t.id}" aria-label="${host?'Ukloni':'Odjavi'} ${esc(t.n)}">${tuAsk===t.id?'Sigurno?':host?'Ukloni':'Odjavi'}</button>`:''}</li>`).join('')||'<li class="mut">Još nema prijava.</li>'}</ul>`;
+ h+=host?`<div class="go" style="margin-bottom:0"><button class="pri" data-nx="tudraw"${D.teams.length<2?' disabled':''}>${D.teams.length<2?'Trebaju 2 ekipe':'Zatvori prijave i ždrijebaj'}</button></div>`:`<p class="mut" style="margin-top:14px">Ždrijeb će se pojaviti ovdje kad organizator zatvori prijave.</p>`}
+else{const over=tuOver(D);if(over)h+=tuPod(D);h+=tuLiveBox(D);const b=tuBrk(D),nk=D.live&&host?D.live.k:TU.next;
+ if(host&&nk&&!over){const p=tuPair(D,nk).map(id=>tuT(D,id));h+=`<button class="pri" style="margin-bottom:14px" data-nx="tum:${nk}"><span>${tuStarted(D,nk)||D.live?'Nastavi susret':'Sljedeći susret'}<small>${esc(p[0].n)} : ${esc(p[1].n)} · ${tuKN(D,nk)}</small></span></button>`}
+ h+=b+`<p class="mut">${info} · ekipa: ${D.teams.length}${host?' · kod za praćenje: <b>'+TU.code+'</b>':''}</p>`;
+ if(host)h+=`<div class="stack">${Object.keys(D.m).some(k=>tuStarted(D,k))||D.live?'':'<button class="sec" data-nx="tudraw">Ponovi ždrijeb</button><button class="sec" data-nx="tureopen">Ponovno otvori prijave</button>'}<button class="sec" data-nx="tushare">Pošalji poveznicu za praćenje</button></div>${TU.note?`<p class="mut" role="status">${esc(TU.note)}</p>`:''}`}
+if(host)h+=tvBox()+`<button class="lnk err" style="margin-top:18px" data-nx="tukill">${tuAsk==='kill'?'Sigurno obriši turnir za sve':'Obriši turnir'}</button>`;
+return h}
+function tuMatchView(){const D=TU.D,k=TUM,p=tuPair(D,k).map(id=>tuT(D,id)),m=D.m[k]||{res:[],w:null},host=TU.role==='host',b=m.res.length+1;
+const cur=SB&&SB.m&&SB.m.code===TU.code&&SB.m.k===k&&SB.m.b===b;
+let h=`<div class="top"><h2 style="margin:0">${tuKN(D,k)}</h2><button class="sec" data-go="tu">Natrag</button></div><div class="vs"><div>AKA · ${esc(p[0].n)}<b>${tuCnt(m,'aka')}</b></div><div>${esc(p[1].n)} · AO<b>${tuCnt(m,'ao')}</b></div></div>`;
+h+=`<ul class="teams">${m.res.map((x,i)=>`<li><span>Borba ${i+1}: ${side(x.w)}<br><span class="mut" style="font-size:15px">${esc(x.y)}</span></span><b style="font:700 28px/1 var(--cond)">${x.a} : ${x.o}</b></li>`).join('')}</ul>`;
+if(m.w)h+=`<div class="ans" style="margin:12px 0"><b>${k===tuFin(D)||k==='b'?'Pobjeda':'Dalje ide'}: ${esc(p[m.w==='aka'?0:1].n)}</b>${m.wo?'<br>Protivnik je predao susret.':''}</div>`;
+if(host){if(!m.w)h+=`<button class="pri" style="margin:12px 0" data-nx="tubout">${cur?'Nastavi borbu':'Semafor'}${D.per>1?' · borba '+b+' od '+D.per:''}</button>`;
+ h+='<div class="stack">'+(m.w?'':['aka','ao'].map((s,i)=>`<button class="sec" data-nx="tuwo:${s}">${tuAsk==='wo'+s?'Sigurno? ':''}Predaje susret: ${esc(p[i].n)}</button>`).join(''))+(tuStarted(D,k)&&tuCanUndo(D,k)?`<button class="sec" data-nx="tuback">${tuAsk==='back'?'Sigurno? ':''}${m.wo?'Poništi predaju':'Poništi zadnju borbu'}</button>`:'')+'</div>'}
+return h}
+function tuTick(){const e=document.getElementById('tulc'),l=TU&&TU.D&&TU.D.live;if(e&&l)e.textContent=mmss(Math.ceil(Math.max(0,l.left-(l.run?Date.now()-TU.at:0))/1000))}
+setInterval(()=>{roTick();sbTick();tuTick();tvTick()},100);
+// ================= TV ZASLON =================
+// TV pokaže kod, mobitel ga upiše i postane daljinski. Na istom računalu radi i bez interneta (drugi prozor).
+const VTOP='kumite-ekran-v1/';let LK=null,TV=null,tvBack='menu',tvSnd={i:0,k:''},tvSig='',tvAt=0,BCH=null;
+try{BCH=new BroadcastChannel('kumite-ekran');BCH.onmessage=e=>{const d=e.data;if(!d)return;if(d.t==='hi'){tvSig='';tvPush()}else if(TV)tvGet(d)}}catch(e){}
+function tvCue(k){tvSnd={i:tvSnd.i+1,k};setTimeout(()=>tvPush(),0)}
+function mqConn(top,subs,on,msgf,st){return BROKERS.map(u=>{const c=mqtt.connect(u,{clientId:'kv'+tid(),clean:true,reconnectPeriod:2500,connectTimeout:9000,keepalive:30});
+c.on('connect',()=>{subs.forEach(s=>c.subscribe(top+s,{qos:1}));on(c)});c.on('close',st);c.on('error',()=>{});c.on('message',(tp,buf)=>{const raw=buf.toString();if(!raw||raw.length>60000)return;try{const d=JSON.parse(raw);if(d)msgf(d)}catch(e){}});return c})}
+const tvEnd=o=>{if(o){const cs=o.cl;setTimeout(()=>cs.forEach(c=>{try{c.end(true)}catch(e){}}),400)}};
+async function tvLink(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){msg='Kod s TV-a ima 5 znakova.';return render()}
+tvEnd(LK);msg='';const me=LK={code,cl:[],ok:0,off:false};lsSet('kumite-tv',{code,t:Date.now()});if(screen==='tvset')render();
+try{await loadMqtt()}catch(e){me.off=true;if(screen==='tvset')render();return}if(LK!==me)return;
+const st=()=>{if(LK===me&&screen==='tvset')render()};
+me.cl=mqConn(VTOP+code+'/',['c'],c=>{if(LK!==me)return;tvSig='';tvPush();st()},d=>{if(LK!==me)return;if(d.t==='hi'||d.t==='ok'){const w=me.ok;me.ok=Date.now();if(d.t==='hi'){tvSig='';tvPush()}if(!w||me.ok-w>9000)st()}},st)}
+function tvPay(){
+if(screen==='sb'&&SB){const l=sbLeft();return{t:'sb',n:{aka:SB.n.aka,ao:SB.n.ao},s:SB.s,sen:SB.sen,p:SB.p,dur:SB.dur,left:Math.round(l),run:SB.run,rid:SB.run?'r'+SB.end:'p'+Math.round(l),ov:SB.ov,tt:SB.m?SB.m.t:''}}
+if(screen==='rorun'&&RO){const l=RO.run?RO.end-Date.now():RO.left;return{t:'ro',ph:RO.ph,r:RO.r,n:RO.S.n,warn:RO.S.warn,left:Math.max(0,Math.round(l)),run:RO.run,rid:RO.ph+RO.r+(RO.run?'r'+RO.end:'p'+Math.round(l))}}
+if((screen==='tu'||screen==='tum')&&TU&&TU.role==='host'){const D=TU.D,nm=id=>{const t=id&&tuT(D,id);return t?t.n:''};if(D.ph==='reg')return{t:'reg',nm:D.name,code:TU.code,ls:D.teams.map(t=>t.n)};
+ const mk=k=>{const p=tuPair(D,k),m=D.m[k];return{k:tuKN(D,k),a:nm(p[0]),b:nm(p[1]),x:tuCnt(m,'aka'),y:tuCnt(m,'ao')}},rk=tuKeys(D).filter(k=>tuReady(D,k)),f=screen==='tum'&&tuReady(D,TUM)?TUM:rk[0];
+ if(tuOver(D))return{t:'pod',nm:D.name,w:nm(tuWin(D,tuFin(D))),d:nm(tuLose(D,tuFin(D))),b3:tuHasB(D)?nm(tuWin(D,'b')):''};
+ return{t:'tu',nm:D.name,per:D.per,nx:f?mk(f):null,ls:rk.filter(k=>k!==f).slice(0,8).map(mk)}}
+if(/^(menu|ro|sbset|tumenu)$/.test(screen))return{t:'idle'};return null}
+function tvPush(hb){if(TV)return;const sv=!LK&&/^(sb|rorun|tu|tum)$/.test(screen)&&lsGet('kumite-tv',null);if(sv&&Date.now()-sv.t<43200000){tvLink(sv.code)}
+const p=tvPay();if(!p)return;const g=JSON.stringify({...p,left:0,c:tvSnd.i});if(g===tvSig&&!(hb&&Date.now()-tvAt>2900))return;tvSig=g;tvAt=Date.now();p.c=tvSnd;
+if(BCH)try{BCH.postMessage(p)}catch(e){}if(LK){const m=JSON.stringify(p);LK.cl.forEach(c=>{if(c.connected)try{c.publish(VTOP+LK.code+'/s',m,{qos:1,retain:true})}catch(e){}})}}
+function tvBox(){const on=LK&&Date.now()-LK.ok<9000;return`<button class="big" data-nx="tvset" style="margin-top:12px"><b>${on?'TV je povezan':'Prikaži na TV-u'}</b><span>${on?'Kod '+LK.code+'. Semafor, sat i ždrijeb vide se na velikom zaslonu.':'Veliki prikaz za dvoranu. Mobitel postaje daljinski.'}</span></button>`}
+function tvSetView(){const sv=lsGet('kumite-tv',null),on=LK&&Date.now()-LK.ok<9000;
+return`<div class="top"><h2 style="margin:0">Veliki zaslon</h2><button class="sec" data-nx="tvback">Natrag</button></div>${msg?`<p class="err" role="alert">${esc(msg)}</p>`:''}
+${LK?`<div class="${on?'ans':'warnbar'}" role="status" style="margin-bottom:12px"><b>${on?'TV '+LK.code+' je povezan.':LK.off?'Nema interneta za povezivanje.':'Tražim TV '+LK.code+'…'}</b><br>${on?'Vrati se i pokreni semafor, sat ili turnir. TV prati sve sam.':'Provjeri da je na TV-u otvoren TV zaslon s tim kodom.'}</div>`:''}
+<h3>TV s preglednikom</h3><ol style="margin:0 0 12px;padding-left:20px"><li>Na TV-u u pregledniku otvori <b>${esc(location.host+location.pathname)}?tv</b></li><li>Pritisni Pokreni na TV-u. Pojavi se kod.</li><li>Upiši taj kod ovdje.</li></ol>
+<label class="fld" for="tvcode">Kod s TV-a</label><input id="tvcode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD" value="${sv?esc(sv.code):''}"><button class="pri" style="margin:10px 0 18px" data-nx="tvlink">Poveži</button>
+<h3>Računalo spojeno na TV</h3><p>Otvori prikaz u novom prozoru, povuci ga na TV i pritisni Pokreni. Semafor vodiš u ovom prozoru. Radi i bez interneta.</p><button class="sec" data-nx="tvwin">Otvori prikaz u novom prozoru</button>
+<h3 style="margin-top:18px">Samo mobitel</h3><p>Možeš i zrcaliti zaslon mobitela na TV (Smart View, Chromecast, AirPlay) i okrenuti mobitel vodoravno.</p>
+<button class="lnk" data-nx="tvhere">Ovaj uređaj je TV zaslon</button>`}
+async function tvOpen(){let code=lsGet('kumite-ekran',null);if(!/^[A-Z0-9]{5}$/.test(code)){code=genCode();lsSet('kumite-ekran',code)}
+tvEnd(TV);const me=TV={code,cl:[],st:null,go:false,c:null,rid:'',end:0,got:0,off:false};screen='tv';render();if(BCH)try{BCH.postMessage({t:'hi'})}catch(e){}
+try{await loadMqtt()}catch(e){me.off=true;if(TV===me)render();return}if(TV!==me)return;const say=t=>me.cl.forEach(c=>{if(c.connected)try{c.publish(VTOP+code+'/c',JSON.stringify({t}),{qos:0})}catch(e){}});
+me.cl=mqConn(VTOP+code+'/',['s'],()=>{if(TV===me){say('hi');render()}},d=>{if(TV===me)tvGet(d)},()=>{if(TV===me)render()});clearInterval(tvOpen.h);tvOpen.h=setInterval(()=>{if(TV===me)say('ok')},3000)}
+function tvClean(d){const N=(v,a,b)=>Math.min(b,Math.max(a,Math.round(+v)||0)),W=v=>v==='aka'||v==='ao'?v:null,T=(v,n)=>String(v??'').slice(0,n||40),P=(o,b)=>({aka:N(o&&o.aka,0,b),ao:N(o&&o.ao,0,b)});
+const M=m=>m&&{k:T(m.k),a:T(m.a),b:T(m.b),x:N(m.x,0,5),y:N(m.y,0,5)},L=a=>Array.isArray(a)?a.slice(0,64):[],b={t:T(d.t,5),left:N(d.left,0,3.6e6),run:d.run===true,rid:T(d.rid,60),nm:T(d.nm)};
+if(d.t==='sb')return{...b,n:{aka:T(d.n&&d.n.aka),ao:T(d.n&&d.n.ao)},s:P(d.s,99),sen:W(d.sen),p:P(d.p,5),dur:N(d.dur,0,900),tt:T(d.tt,60),ov:d.ov&&W(d.ov.w)?{w:d.ov.w,why:T(d.ov.why,60)}:null};
+if(d.t==='ro')return{...b,ph:ROT[d.ph]?d.ph:'done',r:N(d.r,1,99),n:N(d.n,1,99),warn:N(d.warn,0,60)};
+if(d.t==='tu')return{...b,per:N(d.per,1,5),nx:M(d.nx),ls:L(d.ls).map(M).filter(Boolean)};if(d.t==='reg')return{...b,code:T(d.code,5),ls:L(d.ls).map(x=>T(x))};if(d.t==='pod')return{...b,w:T(d.w),d:T(d.d),b3:T(d.b3)};return{t:'idle',rid:''}}
+function tvGet(d){const s=tvClean(d),now=Date.now(),e=now+s.left;
+// ista faza: najkraće kašnjenje daje najtočnije vrijeme
+TV.end=s.rid===TV.rid&&s.run?Math.min(TV.end,e):e;TV.rid=s.rid;TV.got=now;const c=d.c&&Number.isFinite(d.c.i)?d.c:null;
+if(c){if(TV.c!==null&&c.i!==TV.c&&TV.go){const k=String(c.k);if(k==='h')horn();else if(k==='b')beep();else if(/^g[123]$/.test(k))gong(+k[1])}TV.c=c.i}
+const g=JSON.stringify({...s,left:0});if(g!==TV.g){TV.g=g;TV.st=s;render()}else TV.st=s}
+function tvView(){const s=TV.st,on=TV.cl.some(c=>c.connected),off=on||(BCH&&TV.got&&Date.now()-TV.got<9000)?'':`<div class="tvoff">${TV.off?'Nema interneta':'Spajam se…'}</div>`;
+if(!TV.go)return`<div class="tv tvidle"><h1>TV zaslon</h1><p>Pritisni gumb za cijeli zaslon i zvuk.</p><button data-nx="tvgo" autofocus>Pokreni na TV-u</button><p><button class="x" data-nx="tvquit">Izlaz</button></p></div>`;
+const list=(a,f)=>`<ul class="tvls">${a.map(f).join('')}</ul>`;
+if(!s||s.t==='idle')return`<div class="tv tvidle"><h1>Kumite taktika</h1><p>Na mobitelu otvori Prikaži na TV-u i upiši kod:</p><div class="tc">${TV.code}</div><p>Zatim pokreni semafor, sat za runde ili turnir.</p>${off}</div>`;
+if(s.t==='sb'){const H=x=>`<div class="tvh ${x}"><div class="n">${esc(s.n[x]||NAME[x])}</div><div class="s">${s.s[x]}</div><div class="f"><span class="${s.sen===x?'on':''}">Senshu</span>${SBP.map((t,i)=>`<span class="${s.p[x]>i?'on':''}">${t}</span>`).join('')}</div></div>`;
+ return`<div class="tv tvsb"><div class="tvclk">${s.tt?`<small>${esc(s.tt)}</small>`:''}<b id="tvt" class="${s.run?'':'st'}"></b></div>${H('aka')}${H('ao')}${s.ov?`<div class="tvwin"><b>${esc(s.n[s.ov.w]||NAME[s.ov.w])}</b><span>Pobjeda ${NAME[s.ov.w]} · ${esc(s.ov.why)}</span></div>`:''}${off}</div>`}
+if(s.t==='ro'){const[t,tn]=ROT[s.ph];return`<div class="tv tvro" data-tone="${tn}"><div class="a">${t}${s.ph==='work'?' '+s.r:''}</div><div class="b" id="tvt"></div><div class="c">${s.ph==='done'?'':!s.run?'Pauzirano · ':''}${s.ph==='rest'?'Slijedi runda '+(s.r+1)+' od '+s.n:'Runda '+s.r+' od '+s.n}</div>${off}</div>`}
+if(s.t==='reg')return`<div class="tv tvtu"><header><b>${esc(s.nm)}</b><span>Prijavljeno: ${s.ls.length}</span></header><div style="text-align:center;font-size:3.6vh;font-weight:600">Kod za prijavu<div class="tvidle" style="padding:0"><div class="tc">${esc(s.code)}</div></div>${esc(location.host+location.pathname)} → Turnir</div>${list(s.ls.slice(-12),x=>`<li>${esc(x)}</li>`)}${off}</div>`;
+if(s.t==='pod')return`<div class="tv tvro" data-tone="red"><div class="c">${esc(s.nm)} · pobjednik turnira</div><div class="a" style="overflow-wrap:anywhere;padding:3vh 3vw">${esc(s.w)}</div><div class="c">2. mjesto: ${esc(s.d)}${s.b3?'<br>3. mjesto: '+esc(s.b3):''}</div>${off}</div>`;
+const n=s.nx,sc=v=>s.per>1?`<small>${v}</small>`:'';return`<div class="tv tvtu"><header><b>${esc(s.nm)}</b><span>${n?esc(n.k):''}</span></header>${n?`<div class="tvvs"><div>${esc(n.a)}${sc(n.x)}</div><div>${esc(n.b)}${sc(n.y)}</div></div>`:''}${s.ls.length?`<p style="margin:0;padding:3vh 3vw 0;font-size:3vh;font-weight:600;color:#c3c8d2">Slijede</p>`+list(s.ls,m=>`<li><em>${esc(m.k)}</em> ${esc(m.a)} : ${esc(m.b)}</li>`):''}${off}</div>`}
+function tvTick(){if(!TV){if(/^(sb|rorun|tu|tum)$/.test(screen))tvPush(true);return}
+const e=document.getElementById('tvt'),s=TV.st;if(!e||!s)return;const l=s.run?Math.max(0,TV.end-Date.now()):s.left,sb=s.t==='sb';
+const x=sb&&l<ATO&&l>0?(Math.ceil(l/100)/10).toFixed(1).replace('.',','):mmss(Math.ceil(l/1000));if(e.textContent!==x)e.textContent=x;e.classList.toggle('at',sb?l<ATO&&s.dur*1000>ATO:s.ph==='work'&&s.warn>0&&l<=s.warn*1000)}
+
+const val=id=>{const e=document.getElementById(id);return e?e.value:''};
+function nxView(){return screen==='ro'?roView():screen==='rorun'&&RO?roRunView():screen==='sbset'?sbSetView():screen==='sb'&&SB?sbView():screen==='tumenu'?tuMenuView():screen==='tunew'?tuNewView():screen==='tu'&&TU?tuView():screen==='tum'&&TU&&TU.D?tuMatchView():screen==='tvset'?tvSetView():screen==='tv'&&TV?tvView():null}
+function tuEnter(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){msg='Kod ima 5 znakova.';screen='tumenu';return render()}
+const h=lsGet('kumite-turnir',null);if(h&&h.D&&h.code===code)return tuOpen('host',h);const q=lsGet('kumite-turnir-g',null);tuOpen('guest',q&&q.code===code?q:{code})}
+$.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+if(b.dataset.go&&/^(ro|sbset|tumenu|tu)$/.test(b.dataset.go)){msg='';tuAsk='';screen=b.dataset.go;if(screen==='tumenu'&&TU&&TU.role==='host')screen='tu';return render()}
+if(b.dataset.go==='menu'){RO=null;fsOff();return}
+if(!b.dataset.nx)return;const[c,x,y,z]=b.dataset.nx.split(':'),ask=tuAsk;tuAsk='';
+if(c==='tvset'){tvBack=screen;msg='';screen='tvset';return render()}
+if(c==='tvback'){screen=tvBack;msg='';return render()}
+if(c==='tvlink')return tvLink(val('tvcode'));
+if(c==='tvwin'){window.open(location.pathname+'?tv','kumite-tv','width=1000,height=600');return}
+if(c==='tvhere')return tvOpen();
+if(c==='tvgo'){TV.go=true;fsOn();getWake();beep();return render()}
+if(c==='tvquit'){tvEnd(TV);TV=null;fsOff();relWake();screen='menu';try{history.replaceState(null,'',location.pathname)}catch(err){}return render()}
+if(c==='roset'){ROS[x]=Math.min(ROL[x][1],Math.max(ROL[x][0],ROS[x]+ +y));lsSet('kumite-runde',ROS);return render()}
+if(c==='roval'){ROS[x]=+y;lsSet('kumite-runde',ROS);return render()}
+if(c==='ropre'){const[,n,w,r]=ROP[+x];Object.assign(ROS,{n,work:w,rest:r});lsSet('kumite-runde',ROS);return render()}
+if(c==='rostart'||c==='roreset')return roStart();
+if(c==='ropause'){if(RO.run){RO.left=RO.end-Date.now();RO.run=false}else{RO.end=Date.now()+RO.left;RO.run=true}return render()}
+if(c==='roskip'){const r=RO.run;roNext(Date.now());if(RO.ph!=='done'){RO.left=RO.end-Date.now();RO.run=r}return render()}
+if(c==='roexit'){RO=null;fsOff();relWake();screen='ro';return render()}
+if(c==='sbdur'){SBS.na=nmc(val('sbna'));SBS.nb=nmc(val('sbnb'));SBS.dur=+x;lsSet('kumite-sbs',SBS);return render()}
+if(c==='sbstart'){SBS.na=nmc(val('sbna'));SBS.nb=nmc(val('sbnb'));lsSet('kumite-sbs',SBS);return sbNew(SBS.dur,SBS.na,SBS.nb)}
+if(c==='sbresume'){SB=lsGet('kumite-sb',null);screen='sb';getWake();fsOn();return render()}
+if(c==='sb')return sbAct(x,x==='adj'?+y:y,z);
+if(c==='sbexit'){sbStop();sbSave();tuLive();fsOff();relWake();const m=SB.m;if(m&&TU&&TU.code===m.code){TUM=m.k;screen='tum'}else screen='sbset';return render()}
+if(c==='sbok'){const m=SB.m,o=SB.ov;if(m){if(!TU||TU.code!==m.code)return;const r={a:SB.s.aka,o:SB.s.ao,w:o.w,y:o.why};SB=null;lsSet('kumite-sb',null);tuResult(m.k,m.b,r);fsOff();TUM=m.k;screen='tum';return render()}return sbNew(SB.dur,'','')}
+if(c==='tunew'){msg='';screen='tunew';return render()}
+if(c==='tuval'){TUN.name=nmc(val('tuname'));TUN[x]=x==='br'?y==='true':+y;return render()}
+if(c==='tucreate'){TUN.name=nmc(val('tuname'));if(!TUN.name){msg='Upiši naziv turnira.';return render()}const{name,per,dur,br}=TUN;return tuOpen('host',{code:genCode(),D:{name,per,dur,br,ph:'reg',rev:0,teams:[],slots:null,m:{},live:null}})}
+if(c==='turesume'){const h=lsGet('kumite-turnir',null);if(h){const s=lsGet('kumite-sb',null);if(s&&s.m&&s.m.code===h.code)SB=s;else if(h.D.live)h.D.live=null;return tuOpen('host',h)}return render()}
+if(c==='turejoin'){const q=lsGet('kumite-turnir-g',null);return q?tuOpen('guest',q):render()}
+if(c==='tujoin')return tuEnter(val('tucode'));
+if(!TU)return;const D=TU.D,host=TU.role==='host';
+if(c==='tuexit'){if(!host)tuClose();screen=host?'menu':'tumenu';return render()}
+if(c==='tushare'||c==='tucopy'){const u=tuCode();if(c==='tushare'&&navigator.share){try{await navigator.share({title:D.name,text:(D.ph==='reg'?'Prijavi ekipu na turnir ':'Prati turnir ')+D.name+', kod: '+TU.code,url:u})}catch(err){}return}try{await navigator.clipboard.writeText(u);TU.note='Poveznica je kopirana.'}catch(err){TU.note=u}return render()}
+if(c==='tureg'){const el=document.getElementById('tuteam'),n=nmc(el.value);if(!n){TU.note='Upiši naziv ekipe.';return render()}el.value='';TU.note='';
+ if(host){const r=tuAdd(tid(),'',n);if(r!=='ok')TU.note=r}else{TU.pend.push({id:tid(),k:tid(),n});tuSave();tuResend()}render();const f=document.getElementById('tuteam');if(f)f.focus();return}
+if(c==='tudel'){if(ask!==x){tuAsk=x;return render()}if(host)tuDel(x);else{const p=TU.mine.find(t=>t.id===x);if(p){if(!tuPub('g',{t:'unreg',id:p.id,k:p.k}))TU.note='Nema veze. Pokušaj ponovno.'}}return render()}
+if(c==='tum'){const p=tuPair(D,x);if(p[0]&&p[1]){TUM=x;screen='tum';render()}return}
+if(!host)return;
+if(c==='tudraw'){if(D.teams.length<2||Object.keys(D.m).some(k=>tuStarted(D,k)))return;D.slots=tuDraw(D.teams.map(t=>t.id));D.m={};D.live=null;D.ph='run';TU.note='';TU.rev=true;tuSync();sfx('end');return render()}
+if(c==='tureopen'){D.ph='reg';D.slots=null;D.m={};tuSync();return render()}
+if(c==='tubout'){const m=D.m[TUM]||{res:[]},bn=m.res.length+1;if(m.w)return;if(SB&&SB.m&&SB.m.code===TU.code&&SB.m.k===TUM&&SB.m.b===bn){screen='sb';getWake();fsOn();return render()}
+ const p=tuPair(D,TUM).map(id=>tuT(D,id).n);return sbNew(D.dur,p[0],p[1],{code:TU.code,k:TUM,b:bn,t:tuKN(D,TUM)+(D.per>1?' · borba '+bn+' od '+D.per:'')})}
+const dropSB=()=>{if(SB&&SB.m&&SB.m.k===TUM){SB=null;lsSet('kumite-sb',null)}D.live=null};
+if(c==='tuwo'){if(ask!=='wo'+x){tuAsk='wo'+x;return render()}const m=D.m[TUM]=D.m[TUM]||{res:[],w:null};m.w=other(x);m.wo=true;dropSB();tuSync();return render()}
+if(c==='tuback'){if(ask!=='back'){tuAsk='back';return render()}const m=D.m[TUM];if(!m||!tuCanUndo(D,TUM))return;if(m.wo){m.wo=false;m.w=null}else{m.res.pop();m.w=null}if(!m.res.length&&!m.w)delete D.m[TUM];dropSB();tuSync();return render()}
+if(c==='tukill'){if(ask!=='kill'){tuAsk='kill';return render()}tuPub('v','',true);lsSet('kumite-turnir',null);if(SB&&SB.m){SB=null;lsSet('kumite-sb',null)}tuClose();screen='tumenu';return render()}
+});
+$.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t={tucode:'tujoin',tuteam:'tureg',tvcode:'tvlink'}[e.target.id];if(t){e.preventDefault();const b=$.querySelector(`[data-nx=${t}]`);if(b)b.click()}});
+// razmaknica na računalu: Hajime / Yame, odnosno pauza sata
+document.addEventListener('keydown',e=>{if(e.code!=='Space'||(e.target.closest&&e.target.closest('input,button,summary')))return;const b=screen==='sb'?$.querySelector('[data-nx="sb:go"]'):screen==='rorun'?$.querySelector('.robtn .m'):null;if(b){e.preventDefault();b.click()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(screen==='tv'||(screen==='sb'&&SB)||(screen==='rorun'&&RO))getWake();if(TU)TU.cl.forEach(c=>{if(!c.connected){try{c.reconnect()}catch(e){}}})});
 $.addEventListener('click',async e=>{
 const b=e.target.closest('button');if(!b||b.disabled)return;
 ac();
@@ -1494,7 +1903,10 @@ try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude\.ai|c
 const qs=new URLSearchParams(location.search).get('soba');
 let saved=null;try{saved=JSON.parse(sessionStorage.getItem('kumite-host')||'null')}catch(e){}
 const qd=new URLSearchParams(location.search).get('dvoboj');
-if(qd){screen='dumenu';duOpen('guest',qd)}
+const qt=new URLSearchParams(location.search).get('turnir');
+if(new URLSearchParams(location.search).has('tv'))tvOpen();
+else if(qt)tuEnter(qt);
+else if(qd){screen='dumenu';duOpen('guest',qd)}
 else if(saved&&Date.now()-saved.t<3600000&&(!qs||qs===saved.code)){host(saved)}
 else if(qs){screen='online';render();join(qs)}else render();
 }

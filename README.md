@@ -18,6 +18,14 @@ Taktička igra karate borbe (kumite) za mobitel. Igrači naizmjence biraju napad
   - Bez rukavica igra najprije uči udarac: karataš 1,5 s miruje u gardu, zatim 3 puta udari prema mobitelu. Kamera zapamti sliku mirovanja i boju ruke ili rukava, pa poslije broji samo pokret te boje. Na istom mobitelu uči prvo AKA, zatim AO.
 - **Kartice poteza:** kombinacije kao animacije sa strane i odozgo, s tekstom napada, znaka i obrane.
 
+## Natjecanje
+
+- **Sat za runde:** broj rundi, trajanje runde, pauza, priprema i najava kraja. Ima gotove postavke za kumite, boks i intervale. Gong označava početak i kraj runde.
+- **Semafor:** vrijeme, yuko, waza-ari, ippon, senshu i opomene (Chui 1 do 3, Hansoku chui, Hansoku). Signal na 15 sekundi do kraja, kraj kod prednosti od 8 bodova. Izjednačenu borbu odlučuju redom senshu, broj ippona, broj waza-arija i hantei. Pravila su pojednostavljena prema WKF-u za 2026. i semafor nije službeni.
+- **Turnir:** organizator otvori turnir i pošalje kod ili poveznicu, a ekipe se prijave sa svojih mobitela. Igra napravi slučajan ždrijeb na ispadanje (2 do 64 ekipe, 1, 3 ili 5 borbi po susretu, po želji borba za 3. mjesto). Rezultat sa semafora sam se upisuje u ždrijeb, a svi s kodom prate borbe uživo. Turnir se sprema na uređaju organizatora i samo ga on vodi.
+- **Veliki zaslon (TV):** na TV-u u pregledniku otvori https://primaka1.github.io/Kumite/?tv i na mobitelu upiši kod koji se pojavi. TV prikazuje semafor, sat ili ždrijeb, a mobitel je daljinski. S računalom spojenim na TV prikaz se otvori u drugom prozoru i radi bez interneta.
+- Nazivi ekipa idu preko javnog posrednika i vidi ih svatko tko zna kod. Za djecu upiši naziv ekipe ili nadimak, ne ime i prezime.
+
 ## Izgled
 
 - **Boja zaslona govori tko je na potezu:** crveno kad napada AKA, plavo kad napada AO. Nakon razmjene zaslon je u boji onoga tko je zabio, a siv kad nema boda.
@@ -65,6 +73,6 @@ U repozitoriju klikni **Add file → Upload files** i učitaj nove datoteke s is
 - Online način šalje poteze preko dva besplatna javna internet posrednika (MQTT: broker.emqx.io i broker.hivemq.com), pa radi na bilo kojoj mreži. Posrednike ne jamči nitko. Ako mreža blokira priključke 8084 i 8884 (neke školske mreže), spajanje neće uspjeti. Ostali načini rade uvijek.
 - Igrač koji otvori sobu neka nakon slanja poveznice vrati igru na ekran. Gost čeka do 3 minute. Ako se domaćinova stranica u međuvremenu ponovno učita, soba se nastavlja s istim kodom. Ako je zatvorena, gumb **Nastavi sobu** u izborniku vraća istu sobu.
 - Poteze na posredniku može vidjeti svatko tko zna kod sobe. Igra ne šalje imena ni druge osobne podatke.
-- Igra ne traži prijavu, ne pita za imena i nema dopisivanja. Statistika i postavke spremaju se samo na uređaju na kojem se igra.
+- Igra ne traži prijavu i nema dopisivanja. Nazive traži samo za turnir i, po želji, na semaforu. Statistika i postavke spremaju se samo na uređaju na kojem se igra.
 - Kamera radi samo na adresi github.io (https). Preglednik prvi put pita smije li igra koristiti kameru. Izmjereno vrijeme uključuje kašnjenje kamere i zaslona, pa ga uspoređuj samo na istom mobitelu.
 - Kombinacije i obrane su pojednostavljene za učenje taktike. Pravilnu tehniku pokazuje trener.
