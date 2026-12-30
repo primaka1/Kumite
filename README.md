@@ -2,6 +2,10 @@
 
 **Igraj:** [https://primaka1.github.io/Kumite/](https://primaka1.github.io/Kumite/)
 
+## Podrška projektu
+
+Ako želiš podržati razvoj Kumite taktike, možeš to učiniti putem [Revoluta](https://revolut.me/markoou9x).
+
 Taktička igra karate borbe (kumite) za mobitel. Igrači naizmjence biraju napadačku kombinaciju i obranu, a igra boduje razmjenu i objašnjava zašto je obrana uspjela ili nije.
 
 ## Načini igre
