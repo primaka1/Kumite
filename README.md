@@ -18,6 +18,13 @@ Taktička igra karate borbe (kumite) za mobitel. Igrači naizmjence biraju napad
   - Bez rukavica igra najprije uči udarac: karataš 1,5 s miruje u gardu, zatim 3 puta udari prema mobitelu. Kamera zapamti sliku mirovanja i boju ruke ili rukava, pa poslije broji samo pokret te boje. Na istom mobitelu uči prvo AKA, zatim AO.
 - **Kartice poteza:** kombinacije kao animacije sa strane i odozgo, s tekstom napada, znaka i obrane.
 
+## Izgled
+
+- **Boja zaslona govori tko je na potezu:** crveno kad napada AKA, plavo kad napada AO. Nakon razmjene zaslon je u boji onoga tko je zabio, a siv kad nema boda.
+- **Znak se čita sprijeda:** protivnik stoji licem prema tebi. Gumbom ispod slike mijenjaš pogled sprijeda, bočno i odozgo.
+- **Zapis kombinacije:** krug je ruka, trokut noga, prazan znak finta. Visina pokazuje jodan, chudan ili nisko.
+- Kod odabira napada vide se samo kombinacije za odabranu distancu i vrijednost (yuko, waza-ari, ippon).
+
 ## Pravila u igri
 
 - **Senshu i opomene:** prvi bod donosi senshu, koji odlučuje kod neriješenog rezultata. Opomene idu od Chui 1 do Hansoku. Opomenu dobiješ za tri uzastopna povlačenja ravno natrag ili za istek vremena. Uz opomenu se gubi senshu.
@@ -48,6 +55,8 @@ Sve datoteke idu u glavnu mapu repozitorija:
 4. Nakon 1 do 2 minute igra je na adresi [https://primaka1.github.io/Kumite/](https://primaka1.github.io/Kumite/). Adresa razlikuje velika i mala slova u nazivu repozitorija.
 
 ## Ažuriranje igre
+
+Broj verzije piše na dnu glavnog izbornika. Kod svake nove verzije promijeni ga na dva mjesta: `VER` i `VERD` na početku skripte u `index.html` te `const C` u `sw.js`.
 
 U repozitoriju klikni **Add file → Upload files** i učitaj nove datoteke s istim imenima. Klikni **Commit changes**. Za 1 do 2 minute nova verzija je na istoj adresi. Na mobitelu osvježi stranicu. Ako je igra instalirana, zatvori je i ponovno otvori.
 
