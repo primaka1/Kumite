@@ -257,7 +257,7 @@ setLang(LANG);
 const langBox=()=>`<div class="lang" role="group" aria-label="Jezik / Language"><button data-lang="hr" aria-pressed="${LANG==='hr'}" lang="hr" aria-label="Hrvatski">HR</button><button data-lang="en" aria-pressed="${LANG==='en'}" lang="en" aria-label="English">ENG</button></div>`;
 
 // Verzija igre: kod svake objave promijeni ovdje i u sw.js (const C)
-const VER='2.3',VERD='30. 12. 2026.';
+const VER='2.4',VERD='30. 12. 2026.';
 // ================= PODACI =================
 const ATT=[
 {n:'Kizami jodan → gyaku chudan',p:1,seq:['k','g'],sc:1,tell:'Privlači stražnju nogu i smanjuje distancu.',ob:'Izlaz ukoso → gyaku, ili presretanje gyaku chudan dok kreće.'},
@@ -991,14 +991,13 @@ ${sr?`<button class="big" data-go="resume" style="background:var(--warn)"><b>Nas
 <button data-go="tumenu"><svg aria-hidden="true" width="40" height="28" viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="3"><path d="M1 4h12v8H1M1 18h12v8M1 26h12M13 8h10v14H13M23 15h16"/></svg>${TU?'Turnir je otvoren':'Turnir'}</button></div>
 <button class="big" data-nx="tvset"><b>Veliki zaslon</b><span>Semafor, sat i ždrijeb na TV-u u dvorani.</span></button>
 <button class="big" data-go="cards"><b>Kartice poteza</b><span>Svaka kombinacija kao animacija.</span></button>
-<button class="big" data-go="donate" style="border-left:6px solid var(--gold)"><b>Podrži razvoj</b><span>Doniraj putem Revoluta · dobrovoljna podrška projektu i daljnjem razvoju.</span></button>
 ${installBox()}
 <div><details><summary>Postavke</summary>
 ${setRow('Vrijeme za odluku','tl',[[0,'Isključeno'],[10,'10 s'],[15,'15 s'],[20,'20 s']])}
 ${setRow('Računalo','lvl',[['lako','Lako'],['srednje','Srednje'],['tesko','Teško']])}
 ${setRow('Zvuk i vibracija','snd',[[true,'Uključeno'],[false,'Isključeno']])}
 <p class="mut" style="margin:8px 0 0">Vrijeme za odluku vrijedi za borbu protiv računala, na jednom mobitelu i u sobi koju otvoriš.</p>${ntBox()}
-</details>${rules()}</div><p class="mut" style="font-size:14px;text-align:center;padding-top:4px">Verzija ${VER} · ${VERD}</p></div>`;
+</details>${rules()}</div><p class="mut" style="font-size:14px;text-align:center;padding-top:4px">Verzija ${VER} · <a href="https://revolut.me/markoou9x" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:3px">Podrži razvoj</a></p></div>`;
 }
 else if(screen==='drillmenu'){
 h=`<div class="top"><h2 style="margin:0">Trening čitanja znaka</h2><button class="sec" data-go="menu">Natrag</button></div>
@@ -1957,7 +1956,6 @@ const go=b.dataset.go;
 if(go==='cpu'||go==='pass')return start(go);
 if(go==='online'){msg='';screen='online';return render()}
 if(go==='cards'){screen='cards';return render()}
-if(go==='donate'){window.open('https://revolut.me/markoou9x','_blank','noopener,noreferrer');return}
 if(go==='drillmenu'){screen='drillmenu';DR=null;return render()}
 if(go==='menu'){screen='menu';DR=null;return render()}
 if(go==='dumenu'){LD=null;SM=null;if(DU)duClose();fsOff();screen='dumenu';return render()}
