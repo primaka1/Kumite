@@ -56,7 +56,7 @@ Na naslovnoj strani bira se HR ili ENG. Svaki uređaj pamti svoj jezik, pa igra�
 
 ## Instalacija na mobitel
 
-Otvori igru u pregledniku. Na Androidu dodirni **Instaliraj** u izborniku igre ili u izborniku preglednika odaberi **Dodaj na početni zaslon**. Na iPhoneu u Safariju dodirni **Dijeli → Dodaj na početni zaslon**. Igra protiv računala, za dva igrača i trening rade i bez interneta. Za online igru treba internet.
+Na naslovnoj strani, ispod izbora jezika, pritisni **Instaliraj**. Gdje preglednik to dopušta, igra se instalira odmah, a inače pokaže korake za taj uređaj. Protiv računala, za dva igrača, trening, sat i semafor rade i bez interneta. Za online igru treba internet.
 
 ## Datoteke
 
