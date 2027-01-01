@@ -16,7 +16,7 @@ Taktička igra karate borbe (kumite) za mobitel. Igrači naizmjence biraju napad
   - **Online:** svaki natjecatelj na svom mobitelu. Svaki mobitel sam mjeri vrijeme od zelenog do pokreta i šalje samo rezultat, pa brzina interneta ne utječe na pobjednika. Tko uđe kao treći, gleda rezultat.
   - Oprema po izboru: s rukavicama (prepoznaje boju), bez rukavica (prepoznaje pokret) ili dodir zaslona.
   - Kalibracija: nakon 6 s pripreme karataš kratko miruje u gardu, a zatim svaki krug 3 puta prekrije udarcem, svaki put na znak. Igra prije svakog udarca ponovno zapamti gard, pa se ne mora vratiti na isto mjesto. Zapamti i boju opreme i mjesto na koje udarac stiže te odredi prag. Poslije se krug može isprobati i pomaknuti prstom.
-  - Trening i dvoboj rade s uspravnim i s položenim mobitelom. Svaki položaj ima svoju kalibraciju. Ako se mobitel okrene usred treninga ili dvoboja na istom mobitelu, igra stane i nastavi gdje je stala.
+  - Trening i dvoboj rade s uspravnim i s položenim mobitelom. Svaki položaj ima svoju kalibraciju. Igra prepozna položaj i kad je automatsko zakretanje zaslona isključeno, a može se i ručno odabrati Uspravno ili Položeno. Ako se mobitel okrene usred treninga ili dvoboja na istom mobitelu, igra stane i nastavi gdje je stala.
 - **Kartice poteza:** kombinacije kao animacije sa strane i odozgo, s tekstom napada, znaka i obrane.
 
 ## Natjecanje
