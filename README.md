@@ -17,6 +17,7 @@ Taktička igra karate borbe (kumite) za mobitel. Igrači naizmjence biraju napad
   - Oprema po izboru: s rukavicama (prepoznaje boju), bez rukavica (prepoznaje pokret) ili dodir zaslona.
   - Kalibracija: nakon 6 s pripreme karataš kratko miruje u gardu, a zatim svaki krug 3 puta prekrije udarcem, svaki put na znak. Igra prije svakog udarca ponovno zapamti gard, pa se ne mora vratiti na isto mjesto. Zapamti i boju opreme i mjesto na koje udarac stiže te odredi prag. Poslije se krug može isprobati i pomaknuti prstom.
   - Trening i dvoboj rade s uspravnim i s položenim mobitelom. Svaki položaj ima svoju kalibraciju. Igra prepozna položaj i kad je automatsko zakretanje zaslona isključeno, a može se i ručno odabrati Uspravno ili Položeno. Ako se mobitel okrene usred treninga ili dvoboja na istom mobitelu, igra stane i nastavi gdje je stala.
+- **Škola obrane:** za svaki od 23 napada pokazuje što kontrira, što je sigurno, koja je pogreška najčešća i zašto. Dodirom na obranu vidi se njezina animacija. Provjera od 10 pitanja češće pita napade na kojima griješiš. Tu je i tablica svih napada i obrana.
 - **Kartice poteza:** kombinacije kao animacije sa strane i odozgo, s tekstom napada, znaka i obrane.
 
 ## Natjecanje
@@ -44,7 +45,9 @@ Na naslovnoj strani bira se HR ili ENG. Svaki uređaj pamti svoj jezik, pa igra�
 
 ## Pravila u igri
 
-- **Senshu i opomene:** prvi bod donosi senshu, koji odlučuje kod neriješenog rezultata. Opomene idu od Chui 1 do Hansoku. Opomenu dobiješ za tri uzastopna povlačenja ravno natrag ili za istek vremena. Uz opomenu se gubi senshu.
+- **Senshu i opomene:** prvi bod donosi senshu, koji odlučuje kod neriješenog rezultata. Opomene idu od Chui 1 do Hansoku. Opomenu dobiješ za tri uzastopna povlačenja ili klinča, za povlačenje ili klinč u zadnje dvije razmjene (zadnjih 15 sekundi) i za istek vremena. Uz opomenu se gubi senshu.
+- **Obrane:** 11 obrana u tri skupine: razmak (natrag, ukoso, pola koraka), presretanje (gyaku, kizami, prednja mawashi, prednja ura mawashi) te blok i zatvaranje (blok dolje, visoki gard, digni nogu, klinč). Kontra rukom donosi 1 bod, nogom u tijelo 2, nogom u glavu 3.
+- **Odnos napada i obrane:** finta i lažni ulazak kažnjavaju presretanje, serija kažnjava povlačenje, a presretanje kažnjava izravan ulazak. Nijedna obrana nije uvijek sigurna, a isti znak imaju i prave tehnike i finte.
 - **Distanca i visina:** napadač bira distancu (Daleko, Srednje, Blizu). Svaka kombinacija ima distancu na kojoj najbolje radi. Igra nasumično odredi tko je viši, što mijenja koje tehnike prolaze.
 - **Kontra gard:** pet dodatnih kombinacija za situaciju kad je protivnik u suprotnom stavu.
 - **Složi svoju kombinaciju:** složi niz od 2 do 3 tehnike. Igra ocijeni niz (1 do 3) i objasni što je dobro, a što loše.
